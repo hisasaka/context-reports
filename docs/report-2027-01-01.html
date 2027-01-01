@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>統合レポート - 2027-01-01 - 収集レポート</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Yu Gothic UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f7f9;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 8px;
+        }
+        header {
+            border-bottom: 3px solid #0078d4;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        header h1 {
+            color: #0078d4;
+            font-size: 2em;
+            margin: 0;
+        }
+        .summary {
+            background-color: #e9f7ff;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 5px solid #0078d4;
+        }
+        .summary p {
+            margin: 4px 0;
+            font-size: 1em;
+        }
+        /* ずんだもんラジオ */
+        .radio-player {
+            background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
+            border: 1px solid #a5d6a7;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 20px;
+        }
+        .radio-title {
+            font-weight: 700;
+            font-size: 1.05em;
+            color: #2e7d32;
+        }
+        .radio-desc {
+            font-size: 0.85em;
+            color: #558b2f;
+            margin-top: 2px;
+        }
+        .radio-player audio {
+            width: 100%;
+            margin-top: 8px;
+        }
+        /* 目次 */
+        .toc {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin-bottom: 28px;
+        }
+        .toc-title {
+            font-weight: 700;
+            font-size: 1em;
+            margin-bottom: 8px;
+            color: #444;
+        }
+        .toc-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .toc-list li {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .toc-list a {
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9em;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: #fff;
+            border: 1px solid currentColor;
+            transition: opacity 0.15s;
+        }
+        .toc-list a:hover { opacity: 0.75; }
+        .toc-count {
+            font-size: 0.78em;
+            color: #888;
+            white-space: nowrap;
+        }
+        /* キーワードセクション */
+        .source-section {
+            margin-bottom: 36px;
+            padding: 16px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .source-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #222;
+            border-left: 5px solid #0078d4;
+            padding: 6px 10px;
+            margin: 0 0 16px 0;
+            font-size: 1.35em;
+            background: #fafafa;
+            border-radius: 0 4px 4px 0;
+        }
+        .kw-badge {
+            font-size: 0.85em;
+        }
+        .source-count {
+            font-size: 0.75em;
+            font-weight: 400;
+            color: #666;
+        }
+        .result-item {
+            margin-bottom: 16px;
+            padding: 13px 15px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            background-color: #fafafa;
+            transition: border-color 0.15s;
+        }
+        .result-item:hover { border-color: #bbb; }
+        .item-title {
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin: 0 0 8px 0;
+        }
+        .item-title a {
+            text-decoration: none;
+            color: #005a99;
+        }
+        .item-title a:hover { text-decoration: underline; }
+        .item-meta, .item-url {
+            font-size: 0.88em;
+            color: #555;
+            margin: 3px 0;
+        }
+        .item-url a {
+            color: #0078d4;
+            word-break: break-all;
+        }
+        .item-related { color: #666; }
+        .kw-tag {
+            display: inline-block;
+            background: #e8f0fe;
+            color: #1a73e8;
+            border-radius: 3px;
+            padding: 1px 6px;
+            font-size: 0.82em;
+            margin: 0 2px;
+        }
+        .item-snippet {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px dotted #ccc;
+            font-style: italic;
+            font-size: 0.92em;
+            line-height: 1.4;
+            color: #555;
+        }
+        .related-stocks {
+            margin-top: 8px;
+            padding-top: 6px;
+            border-top: 1px dotted #ccc;
+            font-size: 0.86em;
+            color: #444;
+        }
+        .stock-link {
+            display: inline-block;
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffb74d;
+            border-radius: 3px;
+            padding: 1px 6px;
+            font-size: 0.9em;
+            text-decoration: none;
+            font-weight: 700;
+            margin-right: 2px;
+            transition: background 0.15s;
+        }
+        .stock-link:hover { background: #ffe0b2; }
+        .stock-company {
+            color: #555;
+            margin-right: 10px;
+        }
+        .back-to-top {
+            text-align: right;
+            font-size: 0.82em;
+            margin-top: 10px;
+        }
+        .back-to-top a {
+            color: #888;
+            text-decoration: none;
+        }
+        .back-to-top a:hover { color: #0078d4; }
+        footer {
+            text-align: center;
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 20px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+        }
+        @media (max-width: 640px) {
+            .container { margin: 10px; padding: 14px; }
+            header h1 { font-size: 1.4em; }
+            .source-title { font-size: 1.1em; }
+        }
+    </style>
+</head>
+<body>
+<div style="max-width:1000px;margin:10px auto;padding:0 20px;">
+    <a href="context-reports.html" style="color:#0078d4;text-decoration:none;font-size:0.9em;">
+        &#8592; レポート一覧に戻る
+    </a>
+</div>
+    <div class="container" id="top">
+        <header>
+            <h1>統合レポート - 2027-01-01 - 収集レポート</h1>
+        </header>
+
+        <div class="summary">
+            <p><strong>収集日時:</strong> 2027-01-01</p>
+            <p><strong>総件数:</strong> 170件 / キーワード数: 34件</p>
+        </div>
+
+        <div class="radio-player" id="radio-player" style="display:none;">
+            <div class="radio-title">🎙️ ずんだもんニュースラジオ</div>
+            <div class="radio-desc">今日のニュースをずんだもんが読み上げるのだ</div>
+            <audio controls preload="none" src="radio-2027-01-01.mp3"></audio>
+        </div>
+        <script>
+        fetch("radio-2027-01-01.mp3", { method: "HEAD" }).then(function (r) {
+            if (r.ok) document.getElementById("radio-player").style.display = "block";
+        }).catch(function () { });
+        </script>
+
+        
+        <nav class="toc">
+            <div class="toc-title">📋 キーワード一覧 (34件)</div>
+            <ul class="toc-list">
+<li><a href="#kw_0" style="color:#0078d4;">AI</a><span class="toc-count">17件</span></li>
+<li><a href="#kw_1" style="color:#107c10;">AIガバナンス</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_2" style="color:#d83b01;">AI医療</a><span class="toc-count">6件</span></li>
+<li><a href="#kw_3" style="color:#5c2d91;">AI安全性</a><span class="toc-count">3件</span></li>
+<li><a href="#kw_4" style="color:#008272;">AI法案</a><span class="toc-count">4件</span></li>
+<li><a href="#kw_5" style="color:#004b50;">AI画像生成</a><span class="toc-count">5件</span></li>
+<li><a href="#kw_6" style="color:#ca5010;">AI規制</a><span class="toc-count">6件</span></li>
+<li><a href="#kw_7" style="color:#0099bc;">AI金融</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_8" style="color:#8764b8;">Anthropic</a><span class="toc-count">10件</span></li>
+<li><a href="#kw_9" style="color:#038387;">ChatGPT</a><span class="toc-count">10件</span></li>
+<li><a href="#kw_10" style="color:#c43e1c;">Claude</a><span class="toc-count">6件</span></li>
+<li><a href="#kw_11" style="color:#00b294;">Gemini</a><span class="toc-count">5件</span></li>
+<li><a href="#kw_12" style="color:#6b69d6;">Google AI</a><span class="toc-count">4件</span></li>
+<li><a href="#kw_13" style="color:#bf0077;">GPT</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_14" style="color:#498205;">Llama</a><span class="toc-count">4件</span></li>
+<li><a href="#kw_15" style="color:#7a7574;">LLM</a><span class="toc-count">3件</span></li>
+<li><a href="#kw_16" style="color:#69797e;">Meta AI</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_17" style="color:#767676;">Microsoft AI</a><span class="toc-count">5件</span></li>
+<li><a href="#kw_18" style="color:#0063b1;">NVIDIA AI</a><span class="toc-count">6件</span></li>
+<li><a href="#kw_19" style="color:#e81123;">OpenAI</a><span class="toc-count">9件</span></li>
+<li><a href="#kw_20" style="color:#0078d4;">xAI</a><span class="toc-count">4件</span></li>
+<li><a href="#kw_21" style="color:#107c10;">プライバシー AI</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_22" style="color:#d83b01;">マルチモーダルAI</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_23" style="color:#5c2d91;">ロボティクス</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_24" style="color:#008272;">人工知能</a><span class="toc-count">9件</span></li>
+<li><a href="#kw_25" style="color:#004b50;">大規模言語モデル</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_26" style="color:#ca5010;">株式分割</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_27" style="color:#0099bc;">機械学習</a><span class="toc-count">4件</span></li>
+<li><a href="#kw_28" style="color:#8764b8;">水素研究</a><span class="toc-count">1件</span></li>
+<li><a href="#kw_29" style="color:#038387;">生成AI</a><span class="toc-count">8件</span></li>
+<li><a href="#kw_30" style="color:#c43e1c;">自動運転</a><span class="toc-count">11件</span></li>
+<li><a href="#kw_31" style="color:#00b294;">自社株買い</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_32" style="color:#6b69d6;">著作権 AI</a><span class="toc-count">2件</span></li>
+<li><a href="#kw_33" style="color:#bf0077;">音声AI</a><span class="toc-count">8件</span></li>
+            </ul>
+        </nav>
+
+        <section class="source-section" id="kw_0">
+  <h2 class="source-title" style="border-left-color:#0078d4;"><span class="kw-badge" style="background:#0078d4;">🔑</span> AI <span class="source-count">(17件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTFBNOEt0MU1XR3h5bk0wV1pQem8yUTl1Zl9aSW1saThVcUVLeHhmWW9Yc0x4aVFKeDZ6YjBrS1ZReWhkSGtKZXYwdXJjYXhRY25FNEtIempPMHJ6YVVCQ1VqenZsU2NocTQzVDBwY0xUbW45bENKR1VnTVRR?oc=5" target="_blank">AIが代わりに電話対応してくれる。Pixelの通話スクリーニング機能がすごい - Gizmodo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTFBNOEt0MU1XR3h5bk0wV1pQem8yUTl1Zl9aSW1saThVcUVLeHhmWW9Yc0x4aVFKeDZ6YjBrS1ZReWhkSGtKZXYwdXJjYXhRY25FNEtIempPMHJ6YVVCQ1VqenZsU2NocTQzVDBwY0xUbW45bENKR1VnTVRR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiekFVX3lxTFBNOEt0MU1XR3h5bk0wV1pQem8yUTl1Zl9aSW1saThVcUVLeHhmWW9Yc0x4aVFKeDZ6YjBrS1ZReWhkSGtKZXYwdXJjYXhRY25FNEtIempPMHJ6YVVCQ1VqenZsU2NocTQzVDBwY0xUbW45bENKR1VnTVRR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTE43M2QydzBlUENkN2lzXzBKZzNBZy1Oa0huSklHV0hwZFRMdmU4Sk81UlF2dkdncmJuUlZsNDg3Y1lPU1dMM3FlSTNaVFZ6RENEZmlEa2RYQnlkNldMX21TWkJFZGstUXhld0JhLWtZMHdTaTlQUDhMRWJR?oc=5" target="_blank">2027年 アメリカ経済の行方は？ 2つの「AI懸念」が分岐点に - テレ朝NEWS</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiekFVX3lxTE43M2QydzBlUENkN2lzXzBKZzNBZy1Oa0huSklHV0hwZFRMdmU4Sk81UlF2dkdncmJuUlZsNDg3Y1lPU1dMM3FlSTNaVFZ6RENEZmlEa2RYQnlkNldMX21TWkJFZGstUXhld0JhLWtZMHdTaTlQUDhMRWJR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiekFVX3lxTE43M2QydzBlUENkN2lzXzBKZzNBZy1Oa0huSklHV0hwZFRMdmU4Sk81UlF2dkdncmJuUlZsNDg3Y1lPU1dMM3FlSTNaVFZ6RENEZmlEa2RYQnlkNldMX21TWkJFZGstUXhld0JhLWtZMHdTaTlQUDhMRWJR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1IeXlVblhPOXUyNUlNX0FRd1hyYVZYNXhVTUtyOWg5WVlKTEFsbnN3SWxueEpPRzdtWjFoalN0c3htbDdfNHdVQmFDV2h1THJOSmdVRXB4TV9pNkwycFlfTldYY2lUTmFDU21wakhMcW1aSVMxU2RHTzdvWENLdlk?oc=5" target="_blank">いまのテストでAIの安全は見抜けない 『サピエンス全史』著者が海外メディアに警鐘（クーリエ・ジャポン） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1IeXlVblhPOXUyNUlNX0FRd1hyYVZYNXhVTUtyOWg5WVlKTEFsbnN3SWxueEpPRzdtWjFoalN0c3htbDdfNHdVQmFDV2h1THJOSmdVRXB4TV9pNkwycFlfTldYY2lUTmFDU21wakhMcW1aSVMxU2RHTzdvWENLdlk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE1IeXlVblhPOXUyNUlNX0FRd1hyYVZYNXhVTUtyOWg5WVlKTEFsbnN3SWxueEpPRzdtWjFoalN0c3htbDdfNHdVQmFDV2h1THJOSmdVRXB4TV9pNkwycFlfTldYY2lUTmFDU21wakhMcW1aSVMxU2RHTzdvWENLdlk?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE01LVk5WTRkMlVibkFwZnJ4M0JjLWVkS2lSXzRpRFM1Mk1lWG5kaUxLRGREODBwWVNPV2RXNktSanFTWWZtcmhDT2luYXlQS09ybDJQSFQyckU2cFhFUUhSZWY2bk1kdmhoYk51OQ?oc=5" target="_blank">AI vs 驕れる人類 27年にも人知超え、「暴走」抑止・共存へ分岐点 - 日本経済新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE01LVk5WTRkMlVibkFwZnJ4M0JjLWVkS2lSXzRpRFM1Mk1lWG5kaUxLRGREODBwWVNPV2RXNktSanFTWWZtcmhDT2luYXlQS09ybDJQSFQyckU2cFhFUUhSZWY2bk1kdmhoYk51OQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibEFVX3lxTE01LVk5WTRkMlVibkFwZnJ4M0JjLWVkS2lSXzRpRFM1Mk1lWG5kaUxLRGREODBwWVNPV2RXNktSanFTWWZtcmhDT2luYXlQS09ybDJQSFQyckU2cFhFUUhSZWY2bk1kdmhoYk51OQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFA4OXZPbFUtalI2U1dlMTRiem5kc0ZLTHBQZkVHanRHOWxqWmtra2pSaFNWYnZmYlNrTTlOYlhlOEVCVTEzVGdDMk4xX1cxTFVoUkNELWRBUkhqRjZUY2xGQ2JROWpwY2NW?oc=5" target="_blank">「AIで人間消滅」？ 恐山住職代理の禅僧、南直哉さん語る - 毎日新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFA4OXZPbFUtalI2U1dlMTRiem5kc0ZLTHBQZkVHanRHOWxqWmtra2pSaFNWYnZmYlNrTTlOYlhlOEVCVTEzVGdDMk4xX1cxTFVoUkNELWRBUkhqRjZUY2xGQ2JROWpwY2NW?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTFA4OXZPbFUtalI2U1dlMTRiem5kc0ZLTHBQZkVHanRHOWxqWmtra2pSaFNWYnZmYlNrTTlOYlhlOEVCVTEzVGdDMk4xX1cxTFVoUkNELWRBUkhqRjZUY2xGQ2JROWpwY2NW?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE5SM2llTnl6NUJrbkR3S1ZfVW9QNFR3ZGVHV3JVbXJMRUZVc1JHRnFIdkxraXIxc1ZsUFdHaUlkS0Z4SmV2SzQwZGdRS2tQQ05CbGtXaXNtWVNLMmNyU2pMTTltdXlnN3E5Rmo2dnF4WQ?oc=5" target="_blank">AI「間違って全データを消してしまいました。申し訳ありません」 - Gizmodo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTE5SM2llTnl6NUJrbkR3S1ZfVW9QNFR3ZGVHV3JVbXJMRUZVc1JHRnFIdkxraXIxc1ZsUFdHaUlkS0Z4SmV2SzQwZGdRS2tQQ05CbGtXaXNtWVNLMmNyU2pMTTltdXlnN3E5Rmo2dnF4WQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMib0FVX3lxTE5SM2llTnl6NUJrbkR3S1ZfVW9QNFR3ZGVHV3JVbXJMRUZVc1JHRnFIdkxraXIxc1ZsUFdHaUlkS0Z4SmV2SzQwZGdRS2tQQ05CbGtXaXNtWVNLMmNyU2pMTTltdXlnN3E5Rmo2dnF4WQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBnNTItRWFfRXhkM1RPRUtFZEFVVVMtOVhpbmxyV0w3UnRJbl8zUmRUWmhxbVRXVkgyUl80YnpqbWVEc1dxWTlyaDQyNFF4Vk5Mcm03WXpocw?oc=5" target="_blank">日本から自動車産業が消える⁈ AIが描く20年後の日本 - トヨタイムズ</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBnNTItRWFfRXhkM1RPRUtFZEFVVVMtOVhpbmxyV0w3UnRJbl8zUmRUWmhxbVRXVkgyUl80YnpqbWVEc1dxWTlyaDQyNFF4Vk5Mcm03WXpocw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiV0FVX3lxTFBnNTItRWFfRXhkM1RPRUtFZEFVVVMtOVhpbmxyV0w3UnRJbl8zUmRUWmhxbVRXVkgyUl80YnpqbWVEc1dxWTlyaDQyNFF4Vk5Mcm03WXpocw?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=7203" target="_blank" class="stock-link">7203</a><span class="stock-company">トヨタ自動車</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE9OVG53U2RNMDJLOGdfMEYtaEpyNDNFNzhNZjdoa1hMVUlGVkItYTlwMUk1a29jcnVweWJRUENlMXNHNmxtdUU4c0hZTW1wcThqT2t1TTMwTkZVVUNzRndZb1pB?oc=5" target="_blank">AI全能時代に勝てる「資格」 - ダイヤモンド・オンライン</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiYkFVX3lxTE9OVG53U2RNMDJLOGdfMEYtaEpyNDNFNzhNZjdoa1hMVUlGVkItYTlwMUk1a29jcnVweWJRUENlMXNHNmxtdUU4c0hZTW1wcThqT2t1TTMwTkZVVUNzRndZb1pB?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiYkFVX3lxTE9OVG53U2RNMDJLOGdfMEYtaEpyNDNFNzhNZjdoa1hMVUlGVkItYTlwMUk1a29jcnVweWJRUENlMXNHNmxtdUU4c0hZTW1wcThqT2t1TTMwTkZVVUNzRndZb1pB?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE9ON05PSzF3Uk1XUEtXQlpaZVAyVm1xLWFIT0dUY2lKOHVFM0VIMEswbURtQTRHb3ZaaU0zSXFRZ0R5a0QzOUFkaDNRdWJCaWQyTWc?oc=5" target="_blank">OpenAIのAI、「宇宙検閲官仮説」に反例を提示 ブラックホールに隠れない特異点 - CNET Japan</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">OpenAI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE9ON05PSzF3Uk1XUEtXQlpaZVAyVm1xLWFIT0dUY2lKOHVFM0VIMEswbURtQTRHb3ZaaU0zSXFRZ0R5a0QzOUFkaDNRdWJCaWQyTWc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiUkFVX3lxTE9ON05PSzF3Uk1XUEtXQlpaZVAyVm1xLWFIT0dUY2lKOHVFM0VIMEswbURtQTRHb3ZaaU0zSXFRZ0R5a0QzOUFkaDNRdWJCaWQyTWc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">10. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE84N2hTY0tNQi1MdVdDRVJrVmpZWDNWOFF3clRiNnhDY2pDMm1jWVVyWktnSTg4enJpZnZuNlhIYnhhVUxZeTl6WU1vQ25qSS1yZnU4QWlyaGFQdUxNRFhrNk9LNGhJdTBh?oc=5" target="_blank">冬ごもり特選集：将棋AI開発者「たややん」さんが驚いた 藤井名人のAI活用術 - 毎日新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE84N2hTY0tNQi1MdVdDRVJrVmpZWDNWOFF3clRiNnhDY2pDMm1jWVVyWktnSTg4enJpZnZuNlhIYnhhVUxZeTl6WU1vQ25qSS1yZnU4QWlyaGFQdUxNRFhrNk9LNGhJdTBh?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTE84N2hTY0tNQi1MdVdDRVJrVmpZWDNWOFF3clRiNnhDY2pDMm1jWVVyWktnSTg4enJpZnZuNlhIYnhhVUxZeTl6WU1vQ25qSS1yZnU4QWlyaGFQdUxNRFhrNk9LNGhJdTBh?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">11. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE16Q3NXUGozNjlnVjcyZ3Zfb3V2b2dqb0YyTWtOdDRURXpwek1XUmVqZWdhYUZxUFhWU0ZZMFB4NE1UYmI4TFo2OWRmUXEtNFc2WnN6OWVOTGU1dHBrRlZxS2IxeUJ5MUkwclVHNmtHWEdqeWRnRFNzT0prdHcyWjQ?oc=5" target="_blank">米オープンAIのモデルがCPUコアをゼロから設計…韓国の半導体設計企業にも波及か（KOREA WAVE） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">OpenAI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE16Q3NXUGozNjlnVjcyZ3Zfb3V2b2dqb0YyTWtOdDRURXpwek1XUmVqZWdhYUZxUFhWU0ZZMFB4NE1UYmI4TFo2OWRmUXEtNFc2WnN6OWVOTGU1dHBrRlZxS2IxeUJ5MUkwclVHNmtHWEdqeWRnRFNzT0prdHcyWjQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE16Q3NXUGozNjlnVjcyZ3Zfb3V2b2dqb0YyTWtOdDRURXpwek1XUmVqZWdhYUZxUFhWU0ZZMFB4NE1UYmI4TFo2OWRmUXEtNFc2WnN6OWVOTGU1dHBrRlZxS2IxeUJ5MUkwclVHNmtHWEdqeWRnRFNzT0prdHcyWjQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">12. <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE1nWVJEamtPRk9NVzBoQXFPeWg1RmZYVmVUcUlwVENtYTVRY2xfMDU5NXdXUEp2LUxreF9OM0JHWmYzVFVLTnFscHduREppcjBnQU9qSUZ2VWtfeDV4RTNRdjJGUWFVajJTZzhZ?oc=5" target="_blank">『AIを育てる仕事術』を出版｜生成AIとともに170ページの実用書を制作 - PR TIMES</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE1nWVJEamtPRk9NVzBoQXFPeWg1RmZYVmVUcUlwVENtYTVRY2xfMDU5NXdXUEp2LUxreF9OM0JHWmYzVFVLTnFscHduREppcjBnQU9qSUZ2VWtfeDV4RTNRdjJGUWFVajJTZzhZ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMia0FVX3lxTE1nWVJEamtPRk9NVzBoQXFPeWg1RmZYVmVUcUlwVENtYTVRY2xfMDU5NXdXUEp2LUxreF9OM0JHWmYzVFVLTnFscHduREppcjBnQU9qSUZ2VWtfeDV4RTNRdjJGUWFVajJTZzhZ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">13. <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE1nN2ttWUY5c1JkUTZua19ObUlKNExqa01adUxFQ0FJMHdRRXRKdmlXNFZXa0lmb1JORHBDcDZKTTI4REUtaVBCa0YxU1MxUEZ2TklDbDYyQ0dZZVBRTVNlTFVDV21fZWRYTS1uTExiNjFZd3J6Qzd2b2JFNWVsUQ?oc=5" target="_blank">アングル：インフレ・ＡＩ・債務、27年に試される中銀の手腕 - Reuters</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE1nN2ttWUY5c1JkUTZua19ObUlKNExqa01adUxFQ0FJMHdRRXRKdmlXNFZXa0lmb1JORHBDcDZKTTI4REUtaVBCa0YxU1MxUEZ2TklDbDYyQ0dZZVBRTVNlTFVDV21fZWRYTS1uTExiNjFZd3J6Qzd2b2JFNWVsUQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMifkFVX3lxTE1nN2ttWUY5c1JkUTZua19ObUlKNExqa01adUxFQ0FJMHdRRXRKdmlXNFZXa0lmb1JORHBDcDZKTTI4REUtaVBCa0YxU1MxUEZ2TklDbDYyQ0dZZVBRTVNlTFVDV21fZWRYTS1uTExiNjFZd3J6Qzd2b2JFNWVsUQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">14. <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZQjNZdFhnZ2tzd3pNMWJyaTEzRGRZczdVUU1iNkIyS0RmdGVMLVd2eHdWZ3VqdmxDYmdrVVZVNzJQNWRYSWpjWXVaaUZiTWxLSnpUSUJrWllXRS01dVlLU3RPSE5Dazg?oc=5" target="_blank">AIでは代わりにならない人間の条件とは？ 朝井リョウ×信田さよ子 [AIの時代] - 朝日新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZQjNZdFhnZ2tzd3pNMWJyaTEzRGRZczdVUU1iNkIyS0RmdGVMLVd2eHdWZ3VqdmxDYmdrVVZVNzJQNWRYSWpjWXVaaUZiTWxLSnpUSUJrWllXRS01dVlLU3RPSE5Dazg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5ZQjNZdFhnZ2tzd3pNMWJyaTEzRGRZczdVUU1iNkIyS0RmdGVMLVd2eHdWZ3VqdmxDYmdrVVZVNzJQNWRYSWpjWXVaaUZiTWxLSnpUSUJrWllXRS01dVlLU3RPSE5Dazg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">15. <a href="https://news.google.com/rss/articles/CBMid0FVX3lxTFB3RkQ0M2NPWVl1SmRFVFZ3TVdEbFBnLVlRZUU1LTBhN2t0dmgxaEdxbkhfZlV3R2UwSXhkUW1oUlBDd2FRS1gzMnU5SW1uOTlqYm5MZFRpdkk3TUQ0ZjBMaVlRZmYybmt6Q19nTFBtNGlOZU9yR2hZ?oc=5" target="_blank">2027年、AIと私たちはどう生きる？ - ELLE</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">人工知能</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMid0FVX3lxTFB3RkQ0M2NPWVl1SmRFVFZ3TVdEbFBnLVlRZUU1LTBhN2t0dmgxaEdxbkhfZlV3R2UwSXhkUW1oUlBDd2FRS1gzMnU5SW1uOTlqYm5MZFRpdkk3TUQ0ZjBMaVlRZmYybmt6Q19nTFBtNGlOZU9yR2hZ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMid0FVX3lxTFB3RkQ0M2NPWVl1SmRFVFZ3TVdEbFBnLVlRZUU1LTBhN2t0dmgxaEdxbkhfZlV3R2UwSXhkUW1oUlBDd2FRS1gzMnU5SW1uOTlqYm5MZFRpdkk3TUQ0ZjBMaVlRZmYybmt6Q19nTFBtNGlOZU9yR2hZ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">16. <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE1sQksxUHVqX3kxeWZLeTN0dDBDUXJZakVkQmZFbDJWZ2N0dWFsRUFsbzhkQjhmVHNyeEhFQUZwQzFOaE03TUI4MVg5WVJFVXRFVjBJak5jTQ?oc=5" target="_blank">GoogleのAI検索で2026年に変わったこと 表示回数のレポートと掲載を選ぶ設定が全サイトに - 共同通信PRワイヤー</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">Google AI</span><span class="kw-tag">生成AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTE1sQksxUHVqX3kxeWZLeTN0dDBDUXJZakVkQmZFbDJWZ2N0dWFsRUFsbzhkQjhmVHNyeEhFQUZwQzFOaE03TUI4MVg5WVJFVXRFVjBJak5jTQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiV0FVX3lxTE1sQksxUHVqX3kxeWZLeTN0dDBDUXJZakVkQmZFbDJWZ2N0dWFsRUFsbzhkQjhmVHNyeEhFQUZwQzFOaE03TUI4MVg5WVJFVXRFVjBJak5jTQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">17. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9VRHB0TFI2TVMyWHdmTDB2UmpjYjgzN1k5eFNEOWxsN011aFRsN05iRzVXLVdZd291aDlRbnQtZ3l5QzRraWh2M2RDWTRnWkd0cFV1UzhkNWVfZw?oc=5" target="_blank">「人間は愚か」メタAI責任者の発言は正しいか AI依存で衰える思考力 - Forbes JAPAN</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI</span><span class="kw-tag">Meta AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9VRHB0TFI2TVMyWHdmTDB2UmpjYjgzN1k5eFNEOWxsN011aFRsN05iRzVXLVdZd291aDlRbnQtZ3l5QzRraWh2M2RDWTRnWkd0cFV1UzhkNWVfZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTE9VRHB0TFI2TVMyWHdmTDB2UmpjYjgzN1k5eFNEOWxsN011aFRsN05iRzVXLVdZd291aDlRbnQtZ3l5QzRraWh2M2RDWTRnWkd0cFV1UzhkNWVfZw?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_1">
+  <h2 class="source-title" style="border-left-color:#107c10;"><span class="kw-badge" style="background:#107c10;">🔑</span> AIガバナンス <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxPQkZndzJONEI2R3pGVTRxaExTcVV3dFdwQl8xZkZqUW84UlpHVkFxV09CLVJ4OWlmQWt1SVB1dTVKbUtQYW1ycWZGbVBoYzVxaDd1WFRRd1NLeVlLNllTb2IweW10TUZVb3JyTXg0Qi1MeW9Qbk5EYWI3WENfcXJXcjYySFlNUldxZFF5T1Rfbw?oc=5" target="_blank">2027年のAIガバナンス：イノベーションと責任は密接に関係する - Vietnam.vn</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMijwFBVV95cUxPQkZndzJONEI2R3pGVTRxaExTcVV3dFdwQl8xZkZqUW84UlpHVkFxV09CLVJ4OWlmQWt1SVB1dTVKbUtQYW1ycWZGbVBoYzVxaDd1WFRRd1NLeVlLNllTb2IweW10TUZVb3JyTXg0Qi1MeW9Qbk5EYWI3WENfcXJXcjYySFlNUldxZFF5T1Rfbw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMijwFBVV95cUxPQkZndzJONEI2R3pGVTRxaExTcVV3dFdwQl8xZkZqUW84UlpHVkFxV09CLVJ4OWlmQWt1SVB1dTVKbUtQYW1ycWZGbVBoYzVxaDd1WFRRd1NLeVlLNllTb2IweW10TUZVb3JyTXg0Qi1MeW9Qbk5EYWI3WENfcXJXcjYySFlNUldxZFF5T1Rfbw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WMWhxc01CcG9hal8wQ1lnOERQS3JMS3JsbFNibzQyTE13NmlUdk1sOVE4RHQzTzhWOTBXeFVtZFhXMVlvN2JCblRUVUc5eTZoVm1ELXJVTk1obDZRdGttaERBU2Z4LWc?oc=5" target="_blank">インフォメーション・ディベロプメント、「AIガバナンスコンサルティング」、「ISO/IEC 42001認証取得支援」サービスの提供を開始 - 山陽新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WMWhxc01CcG9hal8wQ1lnOERQS3JMS3JsbFNibzQyTE13NmlUdk1sOVE4RHQzTzhWOTBXeFVtZFhXMVlvN2JCblRUVUc5eTZoVm1ELXJVTk1obDZRdGttaERBU2Z4LWc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5WMWhxc01CcG9hal8wQ1lnOERQS3JMS3JsbFNibzQyTE13NmlUdk1sOVE4RHQzTzhWOTBXeFVtZFhXMVlvN2JCblRUVUc5eTZoVm1ELXJVTk1obDZRdGttaERBU2Z4LWc?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=4709" target="_blank" class="stock-link">4709</a><span class="stock-company">IDホールディングス</span></div>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_2">
+  <h2 class="source-title" style="border-left-color:#d83b01;"><span class="kw-badge" style="background:#d83b01;">🔑</span> AI医療 <span class="source-count">(6件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE1UTlJkLTBsN2plMERFa1laTWhZb2dSTnMwOU1RQW5oSUlzOFZNZjFBbUE0WmFvMkd6NVMwVG81MkxZbWIwSnR0M1RQZmVjdnBod1VlMENIQUpjaWV1QzUwSk5RdFNPSjhVQUE?oc=5" target="_blank">函館発、医療とＡＩ融合 「人生会議」で前向きに治療 「優しく寄り添う」文章に - e-HAKODATE</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiakFVX3lxTE1UTlJkLTBsN2plMERFa1laTWhZb2dSTnMwOU1RQW5oSUlzOFZNZjFBbUE0WmFvMkd6NVMwVG81MkxZbWIwSnR0M1RQZmVjdnBod1VlMENIQUpjaWV1QzUwSk5RdFNPSjhVQUE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiakFVX3lxTE1UTlJkLTBsN2plMERFa1laTWhZb2dSTnMwOU1RQW5oSUlzOFZNZjFBbUE0WmFvMkd6NVMwVG81MkxZbWIwSnR0M1RQZmVjdnBod1VlMENIQUpjaWV1QzUwSk5RdFNPSjhVQUE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5TLXEwQmE3a3JMNWVDWTRBYmxiN0FoNnc2RmFnQWdONzZTb1RpZ2FxaFRidTJkZTRHSGhiTVc5WDFHNm1vdVRpR19PTlFLak94cDJwY29fam9RLWgyM1BmaC1LekUwc1lwSndmYW1n?oc=5" target="_blank">ユーザーに押し返されるとAIは医療アドバイスを撤回する — 13種類のモデルすべてで確認、段階的反論への迎合を研究が示す - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5TLXEwQmE3a3JMNWVDWTRBYmxiN0FoNnc2RmFnQWdONzZTb1RpZ2FxaFRidTJkZTRHSGhiTVc5WDFHNm1vdVRpR19PTlFLak94cDJwY29fam9RLWgyM1BmaC1LekUwc1lwSndmYW1n?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE5TLXEwQmE3a3JMNWVDWTRBYmxiN0FoNnc2RmFnQWdONzZTb1RpZ2FxaFRidTJkZTRHSGhiTVc5WDFHNm1vdVRpR19PTlFLak94cDJwY29fam9RLWgyM1BmaC1LekUwc1lwSndmYW1n?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE1EZjNRWEJwZnp2SGRMVTlOSFQ2ejZxbUg3WHd0WUlvODh3R0hTVWx0N1RPeHlLQ21ObmRXYVZ6YWEybmJWWERuUWpqY1c1cDZidnp1dFdUNU1Zdw?oc=5" target="_blank">米国の医療は「事務戦争」——CommureのDhruv Parthasarathy氏、保険異議申し立ての70%はすでにAIが作成と語る - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE1EZjNRWEJwZnp2SGRMVTlOSFQ2ejZxbUg3WHd0WUlvODh3R0hTVWx0N1RPeHlLQ21ObmRXYVZ6YWEybmJWWERuUWpqY1c1cDZidnp1dFdUNU1Zdw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTE1EZjNRWEJwZnp2SGRMVTlOSFQ2ejZxbUg3WHd0WUlvODh3R0hTVWx0N1RPeHlLQ21ObmRXYVZ6YWEybmJWWERuUWpqY1c1cDZidnp1dFdUNU1Zdw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxNcm1iaGVXWlRoeGVtVFJrTGZ2eS1aV0VKdHBPQkFtSjJCajZONE9fbnU2UlFTOW5QaUQ5TzNhSWJHMnJFNGlZbnFJT3QtNm9KaUdVSVMydHZkdldTV1B3b09BaDJadHdvMjBlVGJOeUtOeWpSTEZyNEtjb1FwNWstR2poTTN1cDYxT2NuaU5xNkZXZFNjSDB6MHctX3FzY1U2VVlRNkc5YnpVaUpWSFdUR1B1TFRFTXA5YVk5YkctbGJfbnNHX1FvbkZieFIzMEZjdDJhUTZ5b0t0RmhrRFFHN3loYmdPNzJ1eGowekR2cnhKTVlscFM4YV9xMkI1ZVpHS3gtS1VLZEVLOWI2SUc1dXE2SUQ5WUJGUzVlVkZnU2Q3bzlLOUN5b3ZNWlY3N0oycGo3ZTU3VzF4SjhNS3RDNjJMZzRoRXZWUUhBZXpoZkczdjFYYUQ4OUhvamhSakhMT3JzamhKWDFyS1VVcjNvTGxCZTg2NFhvcFk2VnhzSFBUQlVZc05NX3B3eG15ZWRZcWVPMmNEV0tQZzRtV1I3UXVIaWIyeE02NUxKaVljMWlFZzhVTzQ3S0dR?oc=5" target="_blank">マイクロソフトのAI責任者、2027年に深刻なAI暴走と医療の劇的進展を予測 - アラブニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiugNBVV95cUxNcm1iaGVXWlRoeGVtVFJrTGZ2eS1aV0VKdHBPQkFtSjJCajZONE9fbnU2UlFTOW5QaUQ5TzNhSWJHMnJFNGlZbnFJT3QtNm9KaUdVSVMydHZkdldTV1B3b09BaDJadHdvMjBlVGJOeUtOeWpSTEZyNEtjb1FwNWstR2poTTN1cDYxT2NuaU5xNkZXZFNjSDB6MHctX3FzY1U2VVlRNkc5YnpVaUpWSFdUR1B1TFRFTXA5YVk5YkctbGJfbnNHX1FvbkZieFIzMEZjdDJhUTZ5b0t0RmhrRFFHN3loYmdPNzJ1eGowekR2cnhKTVlscFM4YV9xMkI1ZVpHS3gtS1VLZEVLOWI2SUc1dXE2SUQ5WUJGUzVlVkZnU2Q3bzlLOUN5b3ZNWlY3N0oycGo3ZTU3VzF4SjhNS3RDNjJMZzRoRXZWUUhBZXpoZkczdjFYYUQ4OUhvamhSakhMT3JzamhKWDFyS1VVcjNvTGxCZTg2NFhvcFk2VnhzSFBUQlVZc05NX3B3eG15ZWRZcWVPMmNEV0tQZzRtV1I3UXVIaWIyeE02NUxKaVljMWlFZzhVTzQ3S0dR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiugNBVV95cUxNcm1iaGVXWlRoeGVtVFJrTGZ2eS1aV0VKdHBPQkFtSjJCajZONE9fbnU2UlFTOW5QaUQ5TzNhSWJHMnJFNGlZbnFJT3QtNm9KaUdVSVMydHZkdldTV1B3b09BaDJadHdvMjBlVGJOeUtOeWpSTEZyNEtjb1FwNWstR2poTTN1cDYxT2NuaU5xNkZXZFNjSDB6MHctX3FzY1U2VVlRNkc5YnpVaUpWSFdUR1B1TFRFTXA5YVk5YkctbGJfbnNHX1FvbkZieFIzMEZjdDJhUTZ5b0t0RmhrRFFHN3loYmdPNzJ1eGowekR2cnhKTVlscFM4YV9xMkI1ZVpHS3gtS1VLZEVLOWI2SUc1dXE2SUQ5WUJGUzVlVkZnU2Q3bzlLOUN5b3ZNWlY3N0oycGo3ZTU3VzF4SjhNS3RDNjJMZzRoRXZWUUhBZXpoZkczdjFYYUQ4OUhvamhSakhMT3JzamhKWDFyS1VVcjNvTGxCZTg2NFhvcFk2VnhzSFBUQlVZc05NX3B3eG15ZWRZcWVPMmNEV0tQZzRtV1I3UXVIaWIyeE02NUxKaVljMWlFZzhVTzQ3S0dR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LcFBYOXhMT0JsVmhLWVdBdEV2ajc4U3U0aDJ1LWVvY2o1N3o4U0p3LUhQNC1IRE5ieGZybG5UU3gydzhqUEMzSnprcTJYMGJWN3h3?oc=5" target="_blank">GENSHI AI、医療機関・医療システムに特化したセキュリティ診断「MedGuard」を提供開始 - ZDNET Japan</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LcFBYOXhMT0JsVmhLWVdBdEV2ajc4U3U0aDJ1LWVvY2o1N3o4U0p3LUhQNC1IRE5ieGZybG5UU3gydzhqUEMzSnprcTJYMGJWN3h3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiU0FVX3lxTE9LcFBYOXhMT0JsVmhLWVdBdEV2ajc4U3U0aDJ1LWVvY2o1N3o4U0p3LUhQNC1IRE5ieGZybG5UU3gydzhqUEMzSnprcTJYMGJWN3h3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxOMkVPbXR3VGN0dlc1YTNTVUJEODR4X2ZUYlhsZllpa2J6bUxTOEc0OHJ5SnR0MDludWpiRnNYb2xYTEotejM2bmlXVnJKM3QwRTBId0dla2lRWXlSdmpOa3B4NWVTQzNfNWtRdy1MR0dzeF8xWnlHNGFGcDgxamk1LWJGOXpzZkE?oc=5" target="_blank">ＡＩに深刻な制御不能事態、マイクロソフト幹部が27年予想 医療革新も(ロイター) - Yahoo!ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxOMkVPbXR3VGN0dlc1YTNTVUJEODR4X2ZUYlhsZllpa2J6bUxTOEc0OHJ5SnR0MDludWpiRnNYb2xYTEotejM2bmlXVnJKM3QwRTBId0dla2lRWXlSdmpOa3B4NWVTQzNfNWtRdy1MR0dzeF8xWnlHNGFGcDgxamk1LWJGOXpzZkE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMihwFBVV95cUxOMkVPbXR3VGN0dlc1YTNTVUJEODR4X2ZUYlhsZllpa2J6bUxTOEc0OHJ5SnR0MDludWpiRnNYb2xYTEotejM2bmlXVnJKM3QwRTBId0dla2lRWXlSdmpOa3B4NWVTQzNfNWtRdy1MR0dzeF8xWnlHNGFGcDgxamk1LWJGOXpzZkE?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_3">
+  <h2 class="source-title" style="border-left-color:#5c2d91;"><span class="kw-badge" style="background:#5c2d91;">🔑</span> AI安全性 <span class="source-count">(3件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBjWmVlVFdUb0NkT3pTeGhkTDBSWEN0Rzk4T0hZa0ZpWEJEQWM4NEpHcGkzUGxiV0NEbFRMS0g4bG1HaVhFX05XREpnLVZjQi1FczlvVjlWWkowQQ?oc=5" target="_blank">アンソロピックの2兆ドル上場がOpenAIを早期IPOへ追い込む、AI安全性の主張は信頼の試練に直面 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBjWmVlVFdUb0NkT3pTeGhkTDBSWEN0Rzk4T0hZa0ZpWEJEQWM4NEpHcGkzUGxiV0NEbFRMS0g4bG1HaVhFX05XREpnLVZjQi1FczlvVjlWWkowQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTFBjWmVlVFdUb0NkT3pTeGhkTDBSWEN0Rzk4T0hZa0ZpWEJEQWM4NEpHcGkzUGxiV0NEbFRMS0g4bG1HaVhFX05XREpnLVZjQi1FczlvVjlWWkowQQ?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=9984" target="_blank" class="stock-link">9984</a><span class="stock-company">ソフトバンクグループ</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5rcjYyNko2TVhSLUJWdHBvRkFEYUVLTGd4bGE3MmtzUDFLUXRCNm4zTG1mamszVUtEcUJqb1pJWnI4a2NfYU4xVHQ1engyVmVzZU16cE94OFRvY1B6Tk4yTTU5SWhhcmc?oc=5" target="_blank">AIの制御喪失を伴う重大事故を予測 マイクロソフト幹部が安全優先の開発を訴え - NOVAIST</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI安全性</span><span class="kw-tag">Microsoft AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5rcjYyNko2TVhSLUJWdHBvRkFEYUVLTGd4bGE3MmtzUDFLUXRCNm4zTG1mamszVUtEcUJqb1pJWnI4a2NfYU4xVHQ1engyVmVzZU16cE94OFRvY1B6Tk4yTTU5SWhhcmc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5rcjYyNko2TVhSLUJWdHBvRkFEYUVLTGd4bGE3MmtzUDFLUXRCNm4zTG1mamszVUtEcUJqb1pJWnI4a2NfYU4xVHQ1engyVmVzZU16cE94OFRvY1B6Tk4yTTU5SWhhcmc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE1BUkFRUjFaTFdQcklJNW1LdjZ2RFQ4RkJZQ2RLOFlybkZjcFIzS1BSZTNfUmJhRmtQV25Ed2RoQTh1X1JnNXRsTkI1Ymh5SDg4Z3B1OWYyYlVpWWk2M0E?oc=5" target="_blank">暴走するAI、エヌビディア、データセンターの敗北——テック業界の1年｜On with Kara Swisher - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE1BUkFRUjFaTFdQcklJNW1LdjZ2RFQ4RkJZQ2RLOFlybkZjcFIzS1BSZTNfUmJhRmtQV25Ed2RoQTh1X1JnNXRsTkI1Ymh5SDg4Z3B1OWYyYlVpWWk2M0E?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE1BUkFRUjFaTFdQcklJNW1LdjZ2RFQ4RkJZQ2RLOFlybkZjcFIzS1BSZTNfUmJhRmtQV25Ed2RoQTh1X1JnNXRsTkI1Ymh5SDg4Z3B1OWYyYlVpWWk2M0E?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_4">
+  <h2 class="source-title" style="border-left-color:#008272;"><span class="kw-badge" style="background:#008272;">🔑</span> AI法案 <span class="source-count">(4件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTFBEVUFDLUJEQkl3dzRnejZiNEZWN2Z1MDkwQVhLZktlUDhyVGkzM0FmMnVUcUl6Rk5uUlBYM3l6NHQteW9xNnBzUnlURzR2emd6MU51NnBIX3J2SzVOQ3hnajdvZ0NOQ3NYbEk0?oc=5" target="_blank">中国、ＡＩ法案審議入り 産業発展と安全管理両立 - 山陽新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTFBEVUFDLUJEQkl3dzRnejZiNEZWN2Z1MDkwQVhLZktlUDhyVGkzM0FmMnVUcUl6Rk5uUlBYM3l6NHQteW9xNnBzUnlURzR2emd6MU51NnBIX3J2SzVOQ3hnajdvZ0NOQ3NYbEk0?oc=5" target="_blank">https://news.google.com/rss/articles/CBMia0FVX3lxTFBEVUFDLUJEQkl3dzRnejZiNEZWN2Z1MDkwQVhLZktlUDhyVGkzM0FmMnVUcUl6Rk5uUlBYM3l6NHQteW9xNnBzUnlURzR2emd6MU51NnBIX3J2SzVOQ3hnajdvZ0NOQ3NYbEk0?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9BM2o0bTNna1psUFBpdVBPRi0tSldMTDZuS1R4YjdwOG1DTGxidFBPQ0tmYXNBSWk0Y25uaDhFVlVrUXpRXzl5eVJObDR4ODNBN2JPNElKanVaanJzUURBbUJ5TGoweU00aVhGU091enBmMjhnSUE?oc=5" target="_blank">中国、AI法の草案公表 米念頭に主導権狙う - 産経ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9BM2o0bTNna1psUFBpdVBPRi0tSldMTDZuS1R4YjdwOG1DTGxidFBPQ0tmYXNBSWk0Y25uaDhFVlVrUXpRXzl5eVJObDR4ODNBN2JPNElKanVaanJzUURBbUJ5TGoweU00aVhGU091enBmMjhnSUE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidkFVX3lxTE9BM2o0bTNna1psUFBpdVBPRi0tSldMTDZuS1R4YjdwOG1DTGxidFBPQ0tmYXNBSWk0Y25uaDhFVlVrUXpRXzl5eVJObDR4ODNBN2JPNElKanVaanJzUURBbUJ5TGoweU00aVhGU091enBmMjhnSUE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE9lQjFXQmh3WnFQTUlhS2h3c1NGbUljUm9JMnNiMGN1czA3c0d3NFZOOXRjZkxuZ0hQYXdSX3ZTXzFUd1hxRjFHZWJoYUhyVGs2N3RXUjVtSktqcHM?oc=5" target="_blank">中国、ＡＩの発展とリスク管理で法案公表 - 山陰中央新報デジタル</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTE9lQjFXQmh3WnFQTUlhS2h3c1NGbUljUm9JMnNiMGN1czA3c0d3NFZOOXRjZkxuZ0hQYXdSX3ZTXzFUd1hxRjFHZWJoYUhyVGs2N3RXUjVtSktqcHM?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiW0FVX3lxTE9lQjFXQmh3WnFQTUlhS2h3c1NGbUljUm9JMnNiMGN1czA3c0d3NFZOOXRjZkxuZ0hQYXdSX3ZTXzFUd1hxRjFHZWJoYUhyVGs2N3RXUjVtSktqcHM?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE1LaUF0SjBMVjQyb3lJQWdoeEpETGMtNkk3MFR6TklUWHNfTlUzTXAxNVpaMDg4S3ZUSHA0RlJZQ0gwUnZTZTIwM3ZiTlA4YWVmWTdKOFRVOHRqMlI4Qk1yakZvN3BNZ9IBa0FVX3lxTE1xOXJwemtnTnhLd0dkWVRWVHhmWHFmMWpiVExjZkVNRnQ4VE9fYW5qNG9ZbFNaRTVERXlDblpIdzdqOElPQnFIdzlIRHJqUmYzeGlKTUV3U0xaSmRwMWozNVZ1el96Y19ueWdv?oc=5" target="_blank">中国、ＡＩ「人間の制御下に」＝対米競争にらみ初の包括法案 - Infoseek</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZkFVX3lxTE1LaUF0SjBMVjQyb3lJQWdoeEpETGMtNkk3MFR6TklUWHNfTlUzTXAxNVpaMDg4S3ZUSHA0RlJZQ0gwUnZTZTIwM3ZiTlA4YWVmWTdKOFRVOHRqMlI4Qk1yakZvN3BNZ9IBa0FVX3lxTE1xOXJwemtnTnhLd0dkWVRWVHhmWHFmMWpiVExjZkVNRnQ4VE9fYW5qNG9ZbFNaRTVERXlDblpIdzdqOElPQnFIdzlIRHJqUmYzeGlKTUV3U0xaSmRwMWozNVZ1el96Y19ueWdv?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZkFVX3lxTE1LaUF0SjBMVjQyb3lJQWdoeEpETGMtNkk3MFR6TklUWHNfTlUzTXAxNVpaMDg4S3ZUSHA0RlJZQ0gwUnZTZTIwM3ZiTlA4YWVmWTdKOFRVOHRqMlI4Qk1yakZvN3BNZ9IBa0FVX3lxTE1xOXJwemtnTnhLd0dkWVRWVHhmWHFmMWpiVExjZkVNRnQ4VE9fYW5qNG9ZbFNaRTVERXlDblpIdzdqOElPQnFIdzlIRHJqUmYzeGlKTUV3U0xaSmRwMWozNVZ1el96Y19ueWdv?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_5">
+  <h2 class="source-title" style="border-left-color:#004b50;"><span class="kw-badge" style="background:#004b50;">🔑</span> AI画像生成 <span class="source-count">(5件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMingFBVV95cUxPeE0yUkhTaU9paV96Q2tzOVdxaDVmVkJKZ2dTMmhCMG5VejBjQVZnMlgyNV85LXZGSzhhRkYwUDBzX19ybFBlT2loeDVCQTEzNnBYS2UyaVpGSlZEeVZIRkl2Z0hwa0VuMVdwNUJlRnZmMF9nUnVXWVVWemd5T01DenFEN1dRXzdCVnlBOE9mVDJWcEgyYWpUOXY3RG5tQQ?oc=5" target="_blank">Ideogram、AMD で AI 画像生成のスループットを 2 倍に向上 - AMD</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMingFBVV95cUxPeE0yUkhTaU9paV96Q2tzOVdxaDVmVkJKZ2dTMmhCMG5VejBjQVZnMlgyNV85LXZGSzhhRkYwUDBzX19ybFBlT2loeDVCQTEzNnBYS2UyaVpGSlZEeVZIRkl2Z0hwa0VuMVdwNUJlRnZmMF9nUnVXWVVWemd5T01DenFEN1dRXzdCVnlBOE9mVDJWcEgyYWpUOXY3RG5tQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMingFBVV95cUxPeE0yUkhTaU9paV96Q2tzOVdxaDVmVkJKZ2dTMmhCMG5VejBjQVZnMlgyNV85LXZGSzhhRkYwUDBzX19ybFBlT2loeDVCQTEzNnBYS2UyaVpGSlZEeVZIRkl2Z0hwa0VuMVdwNUJlRnZmMF9nUnVXWVVWemd5T01DenFEN1dRXzdCVnlBOE9mVDJWcEgyYWpUOXY3RG5tQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFAwc21aZ3pMUXRiNENRQ2NTc3ZZeTN0TlhXQmNtS1VEU2Y2LTRCQUdDVmlGYnlaTG1EbkQtRF81MTdKMFU4Y25wa2gwSDEwOG9ZTEpXbGo5YjhmeVg1RHFhZmZndEcydF9RMlZnMFBR?oc=5" target="_blank">Alibabaの新画像AIは500回連続編集しても崩れない — 10枚の素材写真を1枚に合成、透過PNG直接生成も - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFAwc21aZ3pMUXRiNENRQ2NTc3ZZeTN0TlhXQmNtS1VEU2Y2LTRCQUdDVmlGYnlaTG1EbkQtRF81MTdKMFU4Y25wa2gwSDEwOG9ZTEpXbGo5YjhmeVg1RHFhZmZndEcydF9RMlZnMFBR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTFAwc21aZ3pMUXRiNENRQ2NTc3ZZeTN0TlhXQmNtS1VEU2Y2LTRCQUdDVmlGYnlaTG1EbkQtRF81MTdKMFU4Y25wa2gwSDEwOG9ZTEpXbGo5YjhmeVg1RHFhZmZndEcydF9RMlZnMFBR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxPNERoWW9HTl9uRDBKLWlIR1VPelFmdVZiczRYNnlOZ0JsUG9NMDFycHdTdzJORWxSVmV5S21DSWowWUJsWDQwMmhkTFlKNmRuN3hXVW5ObDJVR2o3WWVUNm41ZDRGTUs3VVY0ZWt4ZlJIN2owYi1Ob29QV2Q5aVE0SEozWFBiMzVP?oc=5" target="_blank">PreciseGen、画像生成に物体配置を制御する仕組みを導入 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxPNERoWW9HTl9uRDBKLWlIR1VPelFmdVZiczRYNnlOZ0JsUG9NMDFycHdTdzJORWxSVmV5S21DSWowWUJsWDQwMmhkTFlKNmRuN3hXVW5ObDJVR2o3WWVUNm41ZDRGTUs3VVY0ZWt4ZlJIN2owYi1Ob29QV2Q5aVE0SEozWFBiMzVP?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiiAFBVV95cUxPNERoWW9HTl9uRDBKLWlIR1VPelFmdVZiczRYNnlOZ0JsUG9NMDFycHdTdzJORWxSVmV5S21DSWowWUJsWDQwMmhkTFlKNmRuN3hXVW5ObDJVR2o3WWVUNm41ZDRGTUs3VVY0ZWt4ZlJIN2owYi1Ob29QV2Q5aVE0SEozWFBiMzVP?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiO0FVX3lxTE5obEV2TS1RcV9RWGJEME1NcERjUXRfMVYtejFCZ0wzTHA0ZUtvRDB0TzFjUDR5Q0U3ZS1B?oc=5" target="_blank">今年一年、 | 蒼空庵 | イロミライ-AIイラスト専用の投稿サイト- - Howl.Link</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiO0FVX3lxTE5obEV2TS1RcV9RWGJEME1NcERjUXRfMVYtejFCZ0wzTHA0ZUtvRDB0TzFjUDR5Q0U3ZS1B?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiO0FVX3lxTE5obEV2TS1RcV9RWGJEME1NcERjUXRfMVYtejFCZ0wzTHA0ZUtvRDB0TzFjUDR5Q0U3ZS1B?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5TalNQUDZTQ2tIMEEtMFFpclpxeG5QNDRhejhrQzVKY1NyclFPb1RlWDlWQUxtMzVaT0xoa2I1emJQZEhGY2V6TVBwS3h0UFBlVURwVQ?oc=5" target="_blank">生成AIに毎月いくら払える？ 約8割が「0円」と回答 ドコモ調査 - ASCII.jp</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI画像生成</span><span class="kw-tag">生成AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE5TalNQUDZTQ2tIMEEtMFFpclpxeG5QNDRhejhrQzVKY1NyclFPb1RlWDlWQUxtMzVaT0xoa2I1emJQZEhGY2V6TVBwS3h0UFBlVURwVQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiVEFVX3lxTE5TalNQUDZTQ2tIMEEtMFFpclpxeG5QNDRhejhrQzVKY1NyclFPb1RlWDlWQUxtMzVaT0xoa2I1emJQZEhGY2V6TVBwS3h0UFBlVURwVQ?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=9432" target="_blank" class="stock-link">9432</a><span class="stock-company">日本電信電話</span></div>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_6">
+  <h2 class="source-title" style="border-left-color:#ca5010;"><span class="kw-badge" style="background:#ca5010;">🔑</span> AI規制 <span class="source-count">(6件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5hbjA2aVd4ZzNOWHpPWTZQZEpFclU1NmNURXpRVVktbnBjcGVrWXlxTXRwYXE5SE1tbS04WjcwWUxiYlkxanlqeWN1aVV5Z2djU2F2Z19qdnd2TTlWR2pITWNCemd3bWhaSzltUDh3?oc=5" target="_blank">ニューヨーク州のAI規制法「RAISE Act」が施行 — 72時間以内のインシデント報告義務と最大300万ドルの罰則、カリフォルニア州SB 53との比較で見えてくる独自の厳格さ - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5hbjA2aVd4ZzNOWHpPWTZQZEpFclU1NmNURXpRVVktbnBjcGVrWXlxTXRwYXE5SE1tbS04WjcwWUxiYlkxanlqeWN1aVV5Z2djU2F2Z19qdnd2TTlWR2pITWNCemd3bWhaSzltUDh3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE5hbjA2aVd4ZzNOWHpPWTZQZEpFclU1NmNURXpRVVktbnBjcGVrWXlxTXRwYXE5SE1tbS04WjcwWUxiYlkxanlqeWN1aVV5Z2djU2F2Z19qdnd2TTlWR2pITWNCemd3bWhaSzltUDh3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBoYy1zVzBjdkdaNWRnZEUwMWVJUFNUTGVMNkFYeFVpbWk5cWpMbzlYT0RrSS13eVNzQlhXbThDVXpaRFpRbWNZYmRKTlBLaTNlTThKd2tpQQ?oc=5" target="_blank">同接15.8万人突破にピクシブ提携、生成AI規制まで 2026年のVRChat重大ニュース振り返り - Mogura VR</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">AI規制</span><span class="kw-tag">生成AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiV0FVX3lxTFBoYy1zVzBjdkdaNWRnZEUwMWVJUFNUTGVMNkFYeFVpbWk5cWpMbzlYT0RrSS13eVNzQlhXbThDVXpaRFpRbWNZYmRKTlBLaTNlTThKd2tpQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiV0FVX3lxTFBoYy1zVzBjdkdaNWRnZEUwMWVJUFNUTGVMNkFYeFVpbWk5cWpMbzlYT0RrSS13eVNzQlhXbThDVXpaRFpRbWNZYmRKTlBLaTNlTThKd2tpQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE5HWXVhaUxkcy1NVXNMRGl0aDZWaC1iTU9CTUktQ1JQN3A5WjhXX215Rjh4ZVhSWmotUmd3Q3lBVE5IRzYzNlVWanlVM1lDLXlxampDRm5qZDYxNjZvUHZPZ1Z4RGRzc0lH?oc=5" target="_blank">【 AI規制はカルテルを招くか？】 BNPパリバ証券チーフエコノミスト・河野龍太郎 - マイナビニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE5HWXVhaUxkcy1NVXNMRGl0aDZWaC1iTU9CTUktQ1JQN3A5WjhXX215Rjh4ZVhSWmotUmd3Q3lBVE5IRzYzNlVWanlVM1lDLXlxampDRm5qZDYxNjZvUHZPZ1Z4RGRzc0lH?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTE5HWXVhaUxkcy1NVXNMRGl0aDZWaC1iTU9CTUktQ1JQN3A5WjhXX215Rjh4ZVhSWmotUmd3Q3lBVE5IRzYzNlVWanlVM1lDLXlxampDRm5qZDYxNjZvUHZPZ1Z4RGRzc0lH?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9sN1JaX2s4bTQxb25JZUU5MzZSVm1RdGZUM2ItV2ZDMldWX0loNEw4ZmtWZ3JPaEEyNVUzb2RkbFBCbXl4Qlp5dS1tS3JrTDFBT1dPWWJxN1lDdw?oc=5" target="_blank">ＡＩ規制の国際管理拒否 トランプ氏、米中主導強調 - 山陽新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTE9sN1JaX2s4bTQxb25JZUU5MzZSVm1RdGZUM2ItV2ZDMldWX0loNEw4ZmtWZ3JPaEEyNVUzb2RkbFBCbXl4Qlp5dS1tS3JrTDFBT1dPWWJxN1lDdw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTE9sN1JaX2s4bTQxb25JZUU5MzZSVm1RdGZUM2ItV2ZDMldWX0loNEw4ZmtWZ3JPaEEyNVUzb2RkbFBCbXl4Qlp5dS1tS3JrTDFBT1dPWWJxN1lDdw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFBERWtveTQyMUVXWG1UbjdkWmRtTW5NbVhJUFViQ0JONUxBb2NHcDY3SUZkdzB0dFEySUhXelBZeGFORnQyWGZuLVZ4NjFOZ1l1eHNsVnhCY08zOXRodDVWQkVtWE1lSnYzR1djSTJB?oc=5" target="_blank">マスク・オルトマン・ザッカーバーグが議会で証言へ — AI規制の行方を決める公聴会、業界トップ自身も規制を求める異例の展開 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFBERWtveTQyMUVXWG1UbjdkWmRtTW5NbVhJUFViQ0JONUxBb2NHcDY3SUZkdzB0dFEySUhXelBZeGFORnQyWGZuLVZ4NjFOZ1l1eHNsVnhCY08zOXRodDVWQkVtWE1lSnYzR1djSTJB?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTFBERWtveTQyMUVXWG1UbjdkWmRtTW5NbVhJUFViQ0JONUxBb2NHcDY3SUZkdzB0dFEySUhXelBZeGFORnQyWGZuLVZ4NjFOZ1l1eHNsVnhCY08zOXRodDVWQkVtWE1lSnYzR1djSTJB?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5Fa3R4SWlZN3FvUThNMC1tWkhlRnNCeWo3SG1VYi1tS25PRktTTmRHTk9YV0FnRmdGVzRibkJQSXZ5bTBwdjVfM2VnSkRHUVBlR2dZbHFHSG9pM2oxT01lV29XR3BWWTRjV2VXd2dR?oc=5" target="_blank">連邦政府がAI規制を放置する中、米5州知事が独自フレームワークを共同提案 — 「ワシントンが動かないなら州が動く」 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE5Fa3R4SWlZN3FvUThNMC1tWkhlRnNCeWo3SG1VYi1tS25PRktTTmRHTk9YV0FnRmdGVzRibkJQSXZ5bTBwdjVfM2VnSkRHUVBlR2dZbHFHSG9pM2oxT01lV29XR3BWWTRjV2VXd2dR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE5Fa3R4SWlZN3FvUThNMC1tWkhlRnNCeWo3SG1VYi1tS25PRktTTmRHTk9YV0FnRmdGVzRibkJQSXZ5bTBwdjVfM2VnSkRHUVBlR2dZbHFHSG9pM2oxT01lV29XR3BWWTRjV2VXd2dR?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_7">
+  <h2 class="source-title" style="border-left-color:#0099bc;"><span class="kw-badge" style="background:#0099bc;">🔑</span> AI金融 <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE91SjJjZzlydEozb1lzZ0xSVHFKaDhjeDQyNHRBT0lvTW1kV01pell6a1pETGh1c2pGUFd5M1JpZF9XRDc0Q1hPSzBFMExCMm40OVFYQXQyTHItQmVBVU5OUkRBanA3LVFGSnlqSkNlUk16OU13ZDc5bmtGMGRCYWc?oc=5" target="_blank">AIエージェントに「勝手な決済」はNG！ 韓国金融委員会、3段階の金融実証実験を決定、厳格な本人承認を義務付け - mashdigi.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE91SjJjZzlydEozb1lzZ0xSVHFKaDhjeDQyNHRBT0lvTW1kV01pell6a1pETGh1c2pGUFd5M1JpZF9XRDc0Q1hPSzBFMExCMm40OVFYQXQyTHItQmVBVU5OUkRBanA3LVFGSnlqSkNlUk16OU13ZDc5bmtGMGRCYWc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE91SjJjZzlydEozb1lzZ0xSVHFKaDhjeDQyNHRBT0lvTW1kV01pell6a1pETGh1c2pGUFd5M1JpZF9XRDc0Q1hPSzBFMExCMm40OVFYQXQyTHItQmVBVU5OUkRBanA3LVFGSnlqSkNlUk16OU13ZDc5bmtGMGRCYWc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBQc2dEWHRicXdPeENwR1lVSXBpc2lFSUpHVGdsb2lIS05PeWxpeldQNW1sRERGNWhCbFhGck45TlpEbFlfQ1MyTjFkVER0eExfanNmYk5iemZCTmVVcmJRelVpMzllNXJVdmNFSnk1TTBwZ3FG?oc=5" target="_blank">AIによるサイバー攻撃が拡大、アジアの銀行が電話取引に回帰 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBQc2dEWHRicXdPeENwR1lVSXBpc2lFSUpHVGdsb2lIS05PeWxpeldQNW1sRERGNWhCbFhGck45TlpEbFlfQ1MyTjFkVER0eExfanNmYk5iemZCTmVVcmJRelVpMzllNXJVdmNFSnk1TTBwZ3FG?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTFBQc2dEWHRicXdPeENwR1lVSXBpc2lFSUpHVGdsb2lIS05PeWxpeldQNW1sRERGNWhCbFhGck45TlpEbFlfQ1MyTjFkVER0eExfanNmYk5iemZCTmVVcmJRelVpMzllNXJVdmNFSnk1TTBwZ3FG?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_8">
+  <h2 class="source-title" style="border-left-color:#8764b8;"><span class="kw-badge" style="background:#8764b8;">🔑</span> Anthropic <span class="source-count">(10件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9vTWVkNlJqWUY2aVEtOTJUbUxIUlNFMzRKQXZyMXVWUW5ydEFjWW53MzRfN21xZzd2YzNWeW5zOHBaTXVFSHhMRnV0dzVvejU3V2VvUHZZM2ZFMERCek5TTmJFSHoxZzl6SDh5MEpMX05QZnR3?oc=5" target="_blank">Anthropic、2件のプライバシー問題を受け全面監査を開始 サプライヤー関係とデータ収集原則の公開を約束 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9vTWVkNlJqWUY2aVEtOTJUbUxIUlNFMzRKQXZyMXVWUW5ydEFjWW53MzRfN21xZzd2YzNWeW5zOHBaTXVFSHhMRnV0dzVvejU3V2VvUHZZM2ZFMERCek5TTmJFSHoxZzl6SDh5MEpMX05QZnR3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE9vTWVkNlJqWUY2aVEtOTJUbUxIUlNFMzRKQXZyMXVWUW5ydEFjWW53MzRfN21xZzd2YzNWeW5zOHBaTXVFSHhMRnV0dzVvejU3V2VvUHZZM2ZFMERCek5TTmJFSHoxZzl6SDh5MEpMX05QZnR3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBYTlJnWEJrQi1rdHI1X2Z2Y1J3YzJjUDZBTFlXSFUwM2hiWVRncGdXaHh0UHplcW5HQ2RQeG9pX2RkX1loV1dyN1BkeGJKLW9URlJsbHB4UndiY1E0cHRTZjh3ckdvbzJRVUw4ZjJMMUdiMlEt?oc=5" target="_blank">エヌビディア、2027年はチップ販売だけにとどまらず オープンウェイトモデル「Nemotron」がOpenAI、Anthropicに挑むと期待 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Anthropic</span><span class="kw-tag">NVIDIA AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBYTlJnWEJrQi1rdHI1X2Z2Y1J3YzJjUDZBTFlXSFUwM2hiWVRncGdXaHh0UHplcW5HQ2RQeG9pX2RkX1loV1dyN1BkeGJKLW9URlJsbHB4UndiY1E0cHRTZjh3ckdvbzJRVUw4ZjJMMUdiMlEt?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTFBYTlJnWEJrQi1rdHI1X2Z2Y1J3YzJjUDZBTFlXSFUwM2hiWVRncGdXaHh0UHplcW5HQ2RQeG9pX2RkX1loV1dyN1BkeGJKLW9URlJsbHB4UndiY1E0cHRTZjh3ckdvbzJRVUw4ZjJMMUdiMlEt?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFBhT0JMSkY1YTVuSDU4cVJKVFJXLUItQ3k2LTRZX3BGYnNfdy13WFJLSHExbXVDQm1CRkhRMjE5Ujg0ZDhtMTQ3MUpTbXhRWTNTbGJaN3k2cVNfdVlKXzdwMFRTRk1DbkJ5X2NnR3BBUl8?oc=5" target="_blank">サイバーセキュリティ株が続伸、GoogleとAnthropicの事件が警戒感を高める - Investing.com - FX | 株式市場 | ファイナンス | 金融ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMicEFVX3lxTFBhT0JMSkY1YTVuSDU4cVJKVFJXLUItQ3k2LTRZX3BGYnNfdy13WFJLSHExbXVDQm1CRkhRMjE5Ujg0ZDhtMTQ3MUpTbXhRWTNTbGJaN3k2cVNfdVlKXzdwMFRTRk1DbkJ5X2NnR3BBUl8?oc=5" target="_blank">https://news.google.com/rss/articles/CBMicEFVX3lxTFBhT0JMSkY1YTVuSDU4cVJKVFJXLUItQ3k2LTRZX3BGYnNfdy13WFJLSHExbXVDQm1CRkhRMjE5Ujg0ZDhtMTQ3MUpTbXhRWTNTbGJaN3k2cVNfdVlKXzdwMFRTRk1DbkJ5X2NnR3BBUl8?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBQNHlCWXVTcXU2YVJDX1BWZTRFN2ppd0RVeU5RbkhjTGZFUFdsZUNNdy1jZ1o1bHJCQVJ4VG9zY0daTjNETktQT0FMcTF6N2FTYXJsenlfdEhrM29MTXEyZTlBQURwdGFvdWFIRjlLMA?oc=5" target="_blank">Anthropic、Claude利用者約49万人にAIへの期待を調査 最多の要望は「より安全なAI」、日本では人手不足の緩和にも期待 - Ledge.ai</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Anthropic</span><span class="kw-tag">Claude</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBQNHlCWXVTcXU2YVJDX1BWZTRFN2ppd0RVeU5RbkhjTGZFUFdsZUNNdy1jZ1o1bHJCQVJ4VG9zY0daTjNETktQT0FMcTF6N2FTYXJsenlfdEhrM29MTXEyZTlBQURwdGFvdWFIRjlLMA?oc=5" target="_blank">https://news.google.com/rss/articles/CBMib0FVX3lxTFBQNHlCWXVTcXU2YVJDX1BWZTRFN2ppd0RVeU5RbkhjTGZFUFdsZUNNdy1jZ1o1bHJCQVJ4VG9zY0daTjNETktQT0FMcTF6N2FTYXJsenlfdEhrM29MTXEyZTlBQURwdGFvdWFIRjlLMA?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPQWVSSW9EanRBaWRRVGl0QjFBR1NldkZ1cWVOclRUSjRyczNNWjZZOXZnNVZnOFljZVVsYkI3R18ta3JfTDRxRGpWbEJwaHJVVTY2M2VtVUpQY3ZWM2tUdnFXTlNtSGVUaW9ESE52d1B3Q3hZQXk1RG4xdGk5aDNzZWVqaFZlNmk0Vno4T1N6OHI?oc=5" target="_blank">Anthropic、ClaudeのデータをSiftに誤って共有したことを公表 - Unite.AI</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Anthropic</span><span class="kw-tag">Claude</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMikAFBVV95cUxPQWVSSW9EanRBaWRRVGl0QjFBR1NldkZ1cWVOclRUSjRyczNNWjZZOXZnNVZnOFljZVVsYkI3R18ta3JfTDRxRGpWbEJwaHJVVTY2M2VtVUpQY3ZWM2tUdnFXTlNtSGVUaW9ESE52d1B3Q3hZQXk1RG4xdGk5aDNzZWVqaFZlNmk0Vno4T1N6OHI?oc=5" target="_blank">https://news.google.com/rss/articles/CBMikAFBVV95cUxPQWVSSW9EanRBaWRRVGl0QjFBR1NldkZ1cWVOclRUSjRyczNNWjZZOXZnNVZnOFljZVVsYkI3R18ta3JfTDRxRGpWbEJwaHJVVTY2M2VtVUpQY3ZWM2tUdnFXTlNtSGVUaW9ESE52d1B3Q3hZQXk1RG4xdGk5aDNzZWVqaFZlNmk0Vno4T1N6OHI?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMieEFVX3lxTFBySmVuYmtOQndEeGktMEY1aDZYSFpjRGF1M1U5QzZBWHNXaHlyZHJDZVNBRnRWanpCOXl5U1Y2dkt4NDY5MEE2N3NTM3pieXBTdDhEbzhNYzhncUtLMzJ0cFVTUTdKZ0hDWVpXaGljWDgzeklQdHVCaQ?oc=5" target="_blank">クロード・プライバシー問題でAnthropic株が14兆4000億ドル減 - BeInCrypto</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMieEFVX3lxTFBySmVuYmtOQndEeGktMEY1aDZYSFpjRGF1M1U5QzZBWHNXaHlyZHJDZVNBRnRWanpCOXl5U1Y2dkt4NDY5MEE2N3NTM3pieXBTdDhEbzhNYzhncUtLMzJ0cFVTUTdKZ0hDWVpXaGljWDgzeklQdHVCaQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMieEFVX3lxTFBySmVuYmtOQndEeGktMEY1aDZYSFpjRGF1M1U5QzZBWHNXaHlyZHJDZVNBRnRWanpCOXl5U1Y2dkt4NDY5MEE2N3NTM3pieXBTdDhEbzhNYzhncUtLMzJ0cFVTUTdKZ0hDWVpXaGljWDgzeklQdHVCaQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE02WjA1RXZyS2gxMXJudExEYTF6Z2loUG55QnZROWFrMW9JTWxlUXRNUTNvVGdhQy1qMlhxcUZxc1BYUQ?oc=5" target="_blank">Claudeのチャットタイトル誤共有が2年半、Anthropicが対象範囲を発表 - shiritomo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE02WjA1RXZyS2gxMXJudExEYTF6Z2loUG55QnZROWFrMW9JTWxlUXRNUTNvVGdhQy1qMlhxcUZxc1BYUQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiQkFVX3lxTE02WjA1RXZyS2gxMXJudExEYTF6Z2loUG55QnZROWFrMW9JTWxlUXRNUTNvVGdhQy1qMlhxcUZxc1BYUQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE4tVWctN0FFSkJwelJKOXdaVnhsYnpVbF8yQkY4UUlsZUx0WWFRenJpcHlxN3VLdVJMa3ZVNm52QzZkcDBEQVItdkJKTDM0QjgzblVtX0R4RjRWd1BRVmFBNFVycUFUOU93?oc=5" target="_blank">Anthropic、不正侵入の試みを阻止 GoogleのAIコード流出と同時期に - NOVAIST</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Anthropic</span><span class="kw-tag">Google AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE4tVWctN0FFSkJwelJKOXdaVnhsYnpVbF8yQkY4UUlsZUx0WWFRenJpcHlxN3VLdVJMa3ZVNm52QzZkcDBEQVItdkJKTDM0QjgzblVtX0R4RjRWd1BRVmFBNFVycUFUOU93?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTE4tVWctN0FFSkJwelJKOXdaVnhsYnpVbF8yQkY4UUlsZUx0WWFRenJpcHlxN3VLdVJMa3ZVNm52QzZkcDBEQVItdkJKTDM0QjgzblVtX0R4RjRWd1BRVmFBNFVycUFUOU93?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE0xRVdVQlhOWmFlTEY2QjN1d1QtYU52YnRqNkhFX2NBY0hIdHhCZWRaS2pJT3EyYlFYYTNBWHk3S1k1QWVzV0RUWUs1TQ?oc=5" target="_blank">塩漬けの基幹システムを、誰が読み解くのか――NSSOLがAnthropicと提携、Claude Codeでレガシー移行に挑む - ThinkIT</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTE0xRVdVQlhOWmFlTEY2QjN1d1QtYU52YnRqNkhFX2NBY0hIdHhCZWRaS2pJT3EyYlFYYTNBWHk3S1k1QWVzV0RUWUs1TQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiS0FVX3lxTE0xRVdVQlhOWmFlTEY2QjN1d1QtYU52YnRqNkhFX2NBY0hIdHhCZWRaS2pJT3EyYlFYYTNBWHk3S1k1QWVzV0RUWUs1TQ?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=2327" target="_blank" class="stock-link">2327</a><span class="stock-company">日鉄ソリューションズ</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">10. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFB2S3dHcXZrMWhLQnpPWU43VGZqVm9oLW1PZy03akxnVE9CWW8yeExFQWlfdTJ5UXkyTjE4RVNmWUNQNDdDZ2xmNlhsdWVkZkdOM0NVQnpGSUJ5Y0hjOUVicnpXVVZuMFQ5WHIxWjd3?oc=5" target="_blank">xAIがAnthropicの競合AIから無断でデータを盗んでいたと報道 — 規約違反を犯した相手が同時に億ドル規模の取引先という業界の構造的矛盾 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Anthropic</span><span class="kw-tag">xAI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFB2S3dHcXZrMWhLQnpPWU43VGZqVm9oLW1PZy03akxnVE9CWW8yeExFQWlfdTJ5UXkyTjE4RVNmWUNQNDdDZ2xmNlhsdWVkZkdOM0NVQnpGSUJ5Y0hjOUVicnpXVVZuMFQ5WHIxWjd3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTFB2S3dHcXZrMWhLQnpPWU43VGZqVm9oLW1PZy03akxnVE9CWW8yeExFQWlfdTJ5UXkyTjE4RVNmWUNQNDdDZ2xmNlhsdWVkZkdOM0NVQnpGSUJ5Y0hjOUVicnpXVVZuMFQ5WHIxWjd3?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_9">
+  <h2 class="source-title" style="border-left-color:#038387;"><span class="kw-badge" style="background:#038387;">🔑</span> ChatGPT <span class="source-count">(10件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBBMFh2VWVZZVlDOFlQNU5JSVZPbTJJLV9JbUp6TkRObU50a0FWb1dXRTVZVnRMQzQzMGsxSFZ4bjNZWXdLMWVnb1lDUnpRUXVqRFVwS1pKVE1qZw?oc=5" target="_blank">ChatGPTやClaude利用者の不満を分析 4.9万件の投稿から見えた課題 - Forbes JAPAN</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">ChatGPT</span><span class="kw-tag">Claude</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBBMFh2VWVZZVlDOFlQNU5JSVZPbTJJLV9JbUp6TkRObU50a0FWb1dXRTVZVnRMQzQzMGsxSFZ4bjNZWXdLMWVnb1lDUnpRUXVqRFVwS1pKVE1qZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTFBBMFh2VWVZZVlDOFlQNU5JSVZPbTJJLV9JbUp6TkRObU50a0FWb1dXRTVZVnRMQzQzMGsxSFZ4bjNZWXdLMWVnb1lDUnpRUXVqRFVwS1pKVE1qZw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1FcVJYVV9xeThZeFZ1QmQ2Zm1JZHpqR21reTgtV0VZVUUxOGhEdUZlUXFoWEtuMmdhQm1qaEEtYmpzR2FrMVFvUUNieXc0LWRfZmdTT3RHVzFleDRpdkR6amlDUmRRZE5PYnMxYWtDbzRIZGxQeTZCelpocExPUEU?oc=5" target="_blank">今年のベストバイはChatGPTへの課金。人生に張ってきた伏線を回収できそうな気がしてきた（ギズモード・ジャパン） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1FcVJYVV9xeThZeFZ1QmQ2Zm1JZHpqR21reTgtV0VZVUUxOGhEdUZlUXFoWEtuMmdhQm1qaEEtYmpzR2FrMVFvUUNieXc0LWRfZmdTT3RHVzFleDRpdkR6amlDUmRRZE5PYnMxYWtDbzRIZGxQeTZCelpocExPUEU?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE1FcVJYVV9xeThZeFZ1QmQ2Zm1JZHpqR21reTgtV0VZVUUxOGhEdUZlUXFoWEtuMmdhQm1qaEEtYmpzR2FrMVFvUUNieXc0LWRfZmdTT3RHVzFleDRpdkR6amlDUmRRZE5PYnMxYWtDbzRIZGxQeTZCelpocExPUEU?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiREFVX3lxTE1FUElLeDVCTHlpUDdKT2RCX2ZWZDBOWkgzZ0szZnI3QzRSNnJITHdHRk85cU5DSEtxd1RCV2xDQWlWQkpv?oc=5" target="_blank">ChatGPTの「カスタム指示」機能とは？覚えておきたいおすすめの設定と使い方7選 - @DIME アットダイム</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiREFVX3lxTE1FUElLeDVCTHlpUDdKT2RCX2ZWZDBOWkgzZ0szZnI3QzRSNnJITHdHRk85cU5DSEtxd1RCV2xDQWlWQkpv?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiREFVX3lxTE1FUElLeDVCTHlpUDdKT2RCX2ZWZDBOWkgzZ0szZnI3QzRSNnJITHdHRk85cU5DSEtxd1RCV2xDQWlWQkpv?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE1rWXlVdlphSWVCU29feHVMUXZZRjJhNFM3Sk9wVXpLdlhMYmNDelFHc2ttdVVlaDRfZkg4YVV4MjhBclFnNWR1NmVGZC1JMEFWMVBibg?oc=5" target="_blank">「こんなんでました」――私がChatGPTに「鳴潮」のスクリーンショットを送り続けた2026年【年末年始企画】 - Gamer</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiVEFVX3lxTE1rWXlVdlphSWVCU29feHVMUXZZRjJhNFM3Sk9wVXpLdlhMYmNDelFHc2ttdVVlaDRfZkg4YVV4MjhBclFnNWR1NmVGZC1JMEFWMVBibg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiVEFVX3lxTE1rWXlVdlphSWVCU29feHVMUXZZRjJhNFM3Sk9wVXpLdlhMYmNDelFHc2ttdVVlaDRfZkg4YVV4MjhBclFnNWR1NmVGZC1JMEFWMVBibg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE5hc3lYeVJkbWNfVFdQaTN2NGtTMXYtdjY5ZDJYZlAwQ2pkMVhWNXZoSFRkZGxvSEFhU2I4ZklXTU04SlItV1FZRzRPNU1IeTh1SmQ2dExMdHA5SjVTTlhJ?oc=5" target="_blank">【ChatGPT・Gemini】AIはここまで進化していた！ 知らないと損する「生活でのすごい使い方」【マンガ】 - ライブドアニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE5hc3lYeVJkbWNfVFdQaTN2NGtTMXYtdjY5ZDJYZlAwQ2pkMVhWNXZoSFRkZGxvSEFhU2I4ZklXTU04SlItV1FZRzRPNU1IeTh1SmQ2dExMdHA5SjVTTlhJ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiX0FVX3lxTE5hc3lYeVJkbWNfVFdQaTN2NGtTMXYtdjY5ZDJYZlAwQ2pkMVhWNXZoSFRkZGxvSEFhU2I4ZklXTU04SlItV1FZRzRPNU1IeTh1SmQ2dExMdHA5SjVTTlhJ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9NZm1NaVJiRlp4ZGEtOXNMdGNwZ0E1QXl6aTNtUDJVd2RtS1NLc0xnRGllTHdPdzd0Rm5VRlc3dXNiSVBKaUJIY1g1bVdqZll6Q2R0RmNGejJZXzk2MmtlMGU3SVlzc3ZSMi02aFk0NnNiSW5B?oc=5" target="_blank">プライバシー設定は有名無実：ChatGPTデスクトップ版が開発者のローカルコードを無断アップロードか - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9NZm1NaVJiRlp4ZGEtOXNMdGNwZ0E1QXl6aTNtUDJVd2RtS1NLc0xnRGllTHdPdzd0Rm5VRlc3dXNiSVBKaUJIY1g1bVdqZll6Q2R0RmNGejJZXzk2MmtlMGU3SVlzc3ZSMi02aFk0NnNiSW5B?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE9NZm1NaVJiRlp4ZGEtOXNMdGNwZ0E1QXl6aTNtUDJVd2RtS1NLc0xnRGllTHdPdzd0Rm5VRlc3dXNiSVBKaUJIY1g1bVdqZll6Q2R0RmNGejJZXzk2MmtlMGU3SVlzc3ZSMi02aFk0NnNiSW5B?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iQk5tVHNfTDRzVDlTcHNMR0lrdFBESkEyZkVVbXRkaEFTc3pFekQxX2Vvcl9EMkhSYzdtb3lrMUp3a2Q2X0ctT2wzNTZYQQ?oc=5" target="_blank">OpenAIがIntel搭載Mac向けChatGPTアプリ・Codexの公式サポートを1/15終了！ - DXマガジン</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">ChatGPT</span><span class="kw-tag">OpenAI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iQk5tVHNfTDRzVDlTcHNMR0lrdFBESkEyZkVVbXRkaEFTc3pFekQxX2Vvcl9EMkhSYzdtb3lrMUp3a2Q2X0ctT2wzNTZYQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iQk5tVHNfTDRzVDlTcHNMR0lrdFBESkEyZkVVbXRkaEFTc3pFekQxX2Vvcl9EMkhSYzdtb3lrMUp3a2Q2X0ctT2wzNTZYQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMickFVX3lxTFAxTzMyS2owQlFuaUF4REFKQXF2WlJYNXNIWnBkQ3BhNEdEN2JrSmRhaHZXMkozeEtfYU9XajlWa2k5OGpnN1VCR24zTmdPWkc4b285bTVMODlOTGZNX2FNVjhRMnhFQ2JSUU1CdTdiRThXZw?oc=5" target="_blank">マイクロソフトOfficeのトップが強気発言：ChatGPTやClaudeが作るAIオフィスソフトはただの「おもちゃ」だ！ - mashdigi.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMickFVX3lxTFAxTzMyS2owQlFuaUF4REFKQXF2WlJYNXNIWnBkQ3BhNEdEN2JrSmRhaHZXMkozeEtfYU9XajlWa2k5OGpnN1VCR24zTmdPWkc4b285bTVMODlOTGZNX2FNVjhRMnhFQ2JSUU1CdTdiRThXZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMickFVX3lxTFAxTzMyS2owQlFuaUF4REFKQXF2WlJYNXNIWnBkQ3BhNEdEN2JrSmRhaHZXMkozeEtfYU9XajlWa2k5OGpnN1VCR24zTmdPWkc4b285bTVMODlOTGZNX2FNVjhRMnhFQ2JSUU1CdTdiRThXZw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE01RzFxVE9OMU1XeGlsdTE5ZVZvdXNUQU13bkhNMUJYdjRyOUxqRFlGUVlVNlZHVUlBSWN2dDlZTjN6UQ?oc=5" target="_blank">ChatGPTのCodex機能、プライバシー設定オフでも最大1MBの差分を送信――Enterpriseは対象外 - shiritomo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">ChatGPT</span><span class="kw-tag">プライバシー AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE01RzFxVE9OMU1XeGlsdTE5ZVZvdXNUQU13bkhNMUJYdjRyOUxqRFlGUVlVNlZHVUlBSWN2dDlZTjN6UQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiQkFVX3lxTE01RzFxVE9OMU1XeGlsdTE5ZVZvdXNUQU13bkhNMUJYdjRyOUxqRFlGUVlVNlZHVUlBSWN2dDlZTjN6UQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">10. <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE91RkF5UmFNUEdIMGNSVXpjMGJoNXBjMGpGTmt0YlNHeHh4d3hFa3U0a0FLWkdzY1gwQXZjSmFhNWZqbXlmMUpiOVMzY0xXV2tJbURIT3ZaaDdrVVBVRGhxcGQtWnJ4cFk?oc=5" target="_blank">長州力さん「もういいかなAIは」 ハマったのに心が離れた理由とは [山口県] [AIの時代] - 朝日新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE91RkF5UmFNUEdIMGNSVXpjMGJoNXBjMGpGTmt0YlNHeHh4d3hFa3U0a0FLWkdzY1gwQXZjSmFhNWZqbXlmMUpiOVMzY0xXV2tJbURIT3ZaaDdrVVBVRGhxcGQtWnJ4cFk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZ0FVX3lxTE91RkF5UmFNUEdIMGNSVXpjMGJoNXBjMGpGTmt0YlNHeHh4d3hFa3U0a0FLWkdzY1gwQXZjSmFhNWZqbXlmMUpiOVMzY0xXV2tJbURIT3ZaaDdrVVBVRGhxcGQtWnJ4cFk?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_10">
+  <h2 class="source-title" style="border-left-color:#c43e1c;"><span class="kw-badge" style="background:#c43e1c;">🔑</span> Claude <span class="source-count">(6件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9TcjJ1Q1g4XzBqRS1qOEhkdV9BOUowdE45QlBjcUwyY19uRTlQb2lKWHRneEQ1WmVYWkJ4cWI1NVQ1T0x4R0VmdUJUeW9JV2JjMENyZWVlM3NvWEdjRXk3SGwwXzJNWUI3ZmpjNGh3?oc=5" target="_blank">「Grok 5」のベータ版がリリースされる、Claude Opus 5.6やGPT-6.3 Astraと競る性能でコスパ良好 - au Webポータル</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9TcjJ1Q1g4XzBqRS1qOEhkdV9BOUowdE45QlBjcUwyY19uRTlQb2lKWHRneEQ1WmVYWkJ4cWI1NVQ1T0x4R0VmdUJUeW9JV2JjMENyZWVlM3NvWEdjRXk3SGwwXzJNWUI3ZmpjNGh3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE9TcjJ1Q1g4XzBqRS1qOEhkdV9BOUowdE45QlBjcUwyY19uRTlQb2lKWHRneEQ1WmVYWkJ4cWI1NVQ1T0x4R0VmdUJUeW9JV2JjMENyZWVlM3NvWEdjRXk3SGwwXzJNWUI3ZmpjNGh3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5za2kxdzJ1SEpicmtIY3M4TVdYQy04ZERFYUNkcWh6U0cxWHlVRlc5bXI0ZV8taFU0My14aDRUbXRIWTh1S2lEYjVSY2xmRlpnYmR5TkllTDFJWnZQMFhQM2ZYYU1BaUc4V0oxZlZoRkJPVHQ1UVE?oc=5" target="_blank">『税理士・会計士のためのClaude Code』関根大介 著 読書会開催のお知らせ - Excite エキサイト</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE5za2kxdzJ1SEpicmtIY3M4TVdYQy04ZERFYUNkcWh6U0cxWHlVRlc5bXI0ZV8taFU0My14aDRUbXRIWTh1S2lEYjVSY2xmRlpnYmR5TkllTDFJWnZQMFhQM2ZYYU1BaUc4V0oxZlZoRkJPVHQ1UVE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidkFVX3lxTE5za2kxdzJ1SEpicmtIY3M4TVdYQy04ZERFYUNkcWh6U0cxWHlVRlc5bXI0ZV8taFU0My14aDRUbXRIWTh1S2lEYjVSY2xmRlpnYmR5TkllTDFJWnZQMFhQM2ZYYU1BaUc4V0oxZlZoRkJPVHQ1UVE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE1teHVBOGswV1VaWEQ5bVlEbEpvVk5PN1RTMTYtVG9aOFZmLUNTd3hLSDNaZDgwRW9zVHNVT2I5OTFZcmk4eWs5N2VxcHFFSGcyaDcxU1NCeWtmajFRa2c?oc=5" target="_blank">【2026年総括】ビッグテックの現場を一変させた“Claude Code革命” (2026年12月31日掲載) - ライブドアニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE1teHVBOGswV1VaWEQ5bVlEbEpvVk5PN1RTMTYtVG9aOFZmLUNTd3hLSDNaZDgwRW9zVHNVT2I5OTFZcmk4eWs5N2VxcHFFSGcyaDcxU1NCeWtmajFRa2c?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE1teHVBOGswV1VaWEQ5bVlEbEpvVk5PN1RTMTYtVG9aOFZmLUNTd3hLSDNaZDgwRW9zVHNVT2I5OTFZcmk4eWs5N2VxcHFFSGcyaDcxU1NCeWtmajFRa2c?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9PVlp6MHlNcXVzbF8tam5tWG1NT0ROdlVobTVPNEMyU3AzZlpMV3gyQ1NkUjVzYmp2eXQwWlVtazNuV3h1WkRIUzRBanhHcjd1ZFZ0ZzZKTnFoU1FQeGFSa0dhMUVNclcwVW9iOEJ3Q3oxUEpK?oc=5" target="_blank">マスク氏、レーダーチャートを転載しGrok 5のClaude蒸留を否定 論争はなお沈静化せず - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9PVlp6MHlNcXVzbF8tam5tWG1NT0ROdlVobTVPNEMyU3AzZlpMV3gyQ1NkUjVzYmp2eXQwWlVtazNuV3h1WkRIUzRBanhHcjd1ZFZ0ZzZKTnFoU1FQeGFSa0dhMUVNclcwVW9iOEJ3Q3oxUEpK?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE9PVlp6MHlNcXVzbF8tam5tWG1NT0ROdlVobTVPNEMyU3AzZlpMV3gyQ1NkUjVzYmp2eXQwWlVtazNuV3h1WkRIUzRBanhHcjd1ZFZ0ZzZKTnFoU1FQeGFSa0dhMUVNclcwVW9iOEJ3Q3oxUEpK?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE13OFFCMWMzNTY5NTQ2cVR6S3RtT1dOTVh1Ty1rdTFVUFdZNXFEWjhTNTRiMzljdWlDNVNMSjlWbldWT2dITkVNeVhfUGdWSHZyZTRMNHcwQXhCT2RiSktCRGhmVWJjOEk?oc=5" target="_blank">サブスクにしては高すぎる。でも月110ドルのClaudeは今年のベストバイだと言い張りたい - Gizmodo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZ0FVX3lxTE13OFFCMWMzNTY5NTQ2cVR6S3RtT1dOTVh1Ty1rdTFVUFdZNXFEWjhTNTRiMzljdWlDNVNMSjlWbldWT2dITkVNeVhfUGdWSHZyZTRMNHcwQXhCT2RiSktCRGhmVWJjOEk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZ0FVX3lxTE13OFFCMWMzNTY5NTQ2cVR6S3RtT1dOTVh1Ty1rdTFVUFdZNXFEWjhTNTRiMzljdWlDNVNMSjlWbldWT2dITkVNeVhfUGdWSHZyZTRMNHcwQXhCT2RiSktCRGhmVWJjOEk?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE53dnBtZmtfYjFMNlVYLVg4M1JFSkppV3RhWWVoS1RXYlN1X0JJdHpCV2hOZjBDS0Y4SzNyNWJ1NXRKN2txNEJ2c2k2M0NiZjFuWEVaN1hzZTNoUUZpXzliU2pkRy1NZWc2R2xrdmlSNmp0ZXFCdTZTaWJnY3ZGQQ?oc=5" target="_blank">YouTube動画「SolidCraft×Claude Code入門」を配信しました - FabScene</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE53dnBtZmtfYjFMNlVYLVg4M1JFSkppV3RhWWVoS1RXYlN1X0JJdHpCV2hOZjBDS0Y4SzNyNWJ1NXRKN2txNEJ2c2k2M0NiZjFuWEVaN1hzZTNoUUZpXzliU2pkRy1NZWc2R2xrdmlSNmp0ZXFCdTZTaWJnY3ZGQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMifkFVX3lxTE53dnBtZmtfYjFMNlVYLVg4M1JFSkppV3RhWWVoS1RXYlN1X0JJdHpCV2hOZjBDS0Y4SzNyNWJ1NXRKN2txNEJ2c2k2M0NiZjFuWEVaN1hzZTNoUUZpXzliU2pkRy1NZWc2R2xrdmlSNmp0ZXFCdTZTaWJnY3ZGQQ?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_11">
+  <h2 class="source-title" style="border-left-color:#00b294;"><span class="kw-badge" style="background:#00b294;">🔑</span> Gemini <span class="source-count">(5件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9oNF9ta3ljMV9jWTFYenIwQXdPTXN4Skplbi15eEhMY1RRRHd1UnZMNFNPOVh1djZGdG1pcmdkZHF4VlFkMVhlU3U5TWlsVi1Qdk5FUGJaTFRaWm5xeFNSNDNzdVdvSk9yR193REJ3?oc=5" target="_blank">Gemini Flash APIが1月1日から料金2倍に — コードもモデルも変わらず請求額だけが跳ね上がる、移行先はHydrogen/Heliumか - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9oNF9ta3ljMV9jWTFYenIwQXdPTXN4Skplbi15eEhMY1RRRHd1UnZMNFNPOVh1djZGdG1pcmdkZHF4VlFkMVhlU3U5TWlsVi1Qdk5FUGJaTFRaWm5xeFNSNDNzdVdvSk9yR193REJ3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE9oNF9ta3ljMV9jWTFYenIwQXdPTXN4Skplbi15eEhMY1RRRHd1UnZMNFNPOVh1djZGdG1pcmdkZHF4VlFkMVhlU3U5TWlsVi1Qdk5FUGJaTFRaWm5xeFNSNDNzdVdvSk9yR193REJ3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRzBUOXN4NzNfTTd3OG4yeWNyVUhxNG5OcEV3cTFBclJNdEpsWjZiZlUzZ3pHd0IzcG1HaTZ5QkVCMHFnLW1PeFRiSXJ1d2tvM0toSXhtdFExVEdfY0dObnRmaGprMnZtS0ViWEFWaTVVcTFk?oc=5" target="_blank">グーグルアプリのコードが示すオフラインGeminiチャット、2.6GBのGemma 4ダウンロードで実現へ - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRzBUOXN4NzNfTTd3OG4yeWNyVUhxNG5OcEV3cTFBclJNdEpsWjZiZlUzZ3pHd0IzcG1HaTZ5QkVCMHFnLW1PeFRiSXJ1d2tvM0toSXhtdFExVEdfY0dObnRmaGprMnZtS0ViWEFWaTVVcTFk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRzBUOXN4NzNfTTd3OG4yeWNyVUhxNG5OcEV3cTFBclJNdEpsWjZiZlUzZ3pHd0IzcG1HaTZ5QkVCMHFnLW1PeFRiSXJ1d2tvM0toSXhtdFExVEdfY0dObnRmaGprMnZtS0ViWEFWaTVVcTFk?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE44R0R4bTZDQ1o2RDZFVDB2WW10cmJHWF9UbGVYNUYzWUQzN1ZOU05KQzgyX3kzRXAwcFZhZzhZdjREa1lNX0hETzFGSjJNSV9UWHhuVXJVQVhWTG5LbHB3cFY1a09nWmotSW1R?oc=5" target="_blank">Google、テスト環境への不正アクセスにより「Gemini 4 Hydrogen/Carbon」のソースが窃取される - INTERNET Watch</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE44R0R4bTZDQ1o2RDZFVDB2WW10cmJHWF9UbGVYNUYzWUQzN1ZOU05KQzgyX3kzRXAwcFZhZzhZdjREa1lNX0hETzFGSjJNSV9UWHhuVXJVQVhWTG5LbHB3cFY1a09nWmotSW1R?oc=5" target="_blank">https://news.google.com/rss/articles/CBMia0FVX3lxTE44R0R4bTZDQ1o2RDZFVDB2WW10cmJHWF9UbGVYNUYzWUQzN1ZOU05KQzgyX3kzRXAwcFZhZzhZdjREa1lNX0hETzFGSjJNSV9UWHhuVXJVQVhWTG5LbHB3cFY1a09nWmotSW1R?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9WQW5oX0JFQzl1aFNZRkY1XzYxSzBoQ2ttVUlZMXdwUmJzdHZGbnAzdTF2VzNSd2pjNmNmT0JXbGJmYkNlYlczS3Z6dDNWZXR2M20wRXA0ZWNpYVA4S0F0Mmp5RFBNY0pDZzhTNE53?oc=5" target="_blank">GoogleのAIモデル「Gemini」のソースコードが盗まれた — 侵入経路は従業員の認証情報、テスト環境の設計に問題提起 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-meta item-related">関連キーワード: <span class="kw-tag">Gemini</span><span class="kw-tag">Google AI</span></p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9WQW5oX0JFQzl1aFNZRkY1XzYxSzBoQ2ttVUlZMXdwUmJzdHZGbnAzdTF2VzNSd2pjNmNmT0JXbGJmYkNlYlczS3Z6dDNWZXR2M20wRXA0ZWNpYVA4S0F0Mmp5RFBNY0pDZzhTNE53?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE9WQW5oX0JFQzl1aFNZRkY1XzYxSzBoQ2ttVUlZMXdwUmJzdHZGbnAzdTF2VzNSd2pjNmNmT0JXbGJmYkNlYlczS3Z6dDNWZXR2M20wRXA0ZWNpYVA4S0F0Mmp5RFBNY0pDZzhTNE53?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFBvR0RyQTB6RjNxVjBKNjFaSUEyQlB0NldiY292MDE2TU9xbWdTZHJLQVNsendGVTNzbi1hZ1ZkbmhIRkdTY04ySmRLai1BYkVnOURUVXUwT2ltWDIyaHlNR0NzVTAzZWt5LW1mY2ZR?oc=5" target="_blank">ベンチマークは過去最高なのに使用感は劣化？ ChatGPT・Gemini・Claudeで相次ぐ品質低下報告、データと反証が入り混じる実態 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTFBvR0RyQTB6RjNxVjBKNjFaSUEyQlB0NldiY292MDE2TU9xbWdTZHJLQVNsendGVTNzbi1hZ1ZkbmhIRkdTY04ySmRLai1BYkVnOURUVXUwT2ltWDIyaHlNR0NzVTAzZWt5LW1mY2ZR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTFBvR0RyQTB6RjNxVjBKNjFaSUEyQlB0NldiY292MDE2TU9xbWdTZHJLQVNsendGVTNzbi1hZ1ZkbmhIRkdTY04ySmRLai1BYkVnOURUVXUwT2ltWDIyaHlNR0NzVTAzZWt5LW1mY2ZR?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_12">
+  <h2 class="source-title" style="border-left-color:#6b69d6;"><span class="kw-badge" style="background:#6b69d6;">🔑</span> Google AI <span class="source-count">(4件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1ocE5tWXdrbmJpcmRocF9hX0Y0MzUyNW11Qm5waFpxMTFQR0VfYmx2T3VraUZkV19jejNhQmZnTFFfSWFtb1V1Slh6MFIzbDh6WHg3ZC1jUUNmWV9zTEJpWTVJZ1NibmdvZDNWdUVR?oc=5" target="_blank">新機能12個！2026年12月版「Gemini Drops」 - Jetstream</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1ocE5tWXdrbmJpcmRocF9hX0Y0MzUyNW11Qm5waFpxMTFQR0VfYmx2T3VraUZkV19jejNhQmZnTFFfSWFtb1V1Slh6MFIzbDh6WHg3ZC1jUUNmWV9zTEJpWTVJZ1NibmdvZDNWdUVR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE1ocE5tWXdrbmJpcmRocF9hX0Y0MzUyNW11Qm5waFpxMTFQR0VfYmx2T3VraUZkV19jejNhQmZnTFFfSWFtb1V1Slh6MFIzbDh6WHg3ZC1jUUNmWV9zTEJpWTVJZ1NibmdvZDNWdUVR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9OcGlvXzIyM0dwWThQcVF1Sjk1b2s5eXNCdExXYzBGUnFqaGhHUkxveVhONVlsWWRvcmJ5WVZTcFFfNmxxVzVWQnJ0WlI2ZEV1blZVVE5FYnJ2R1pCeGpGVVVqVWRISVltbGJ0ZXFB?oc=5" target="_blank">GoogleとHarborが「AIエージェントの実行ログ標準」ATIF v2.0を共同策定 — フレームワーク乱立による「パーサー書き直し問題」に終止符を打てるか - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE9OcGlvXzIyM0dwWThQcVF1Sjk1b2s5eXNCdExXYzBGUnFqaGhHUkxveVhONVlsWWRvcmJ5WVZTcFFfNmxxVzVWQnJ0WlI2ZEV1blZVVE5FYnJ2R1pCeGpGVVVqVWRISVltbGJ0ZXFB?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE9OcGlvXzIyM0dwWThQcVF1Sjk1b2s5eXNCdExXYzBGUnFqaGhHUkxveVhONVlsWWRvcmJ5WVZTcFFfNmxxVzVWQnJ0WlI2ZEV1blZVVE5FYnJ2R1pCeGpGVVVqVWRISVltbGJ0ZXFB?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE1FSDZ6NWo4NzVtZ0xNeVc1TndJZ3hqSEc2VUQ4NUZibkE0eGNvZU81aXF5cmJOZlhWSC1GV19uTW51VmRTSG5INjg0Uno4ODkxN3c?oc=5" target="_blank">Google、PixelのAI撮影支援「カメラコーチ」を1月31日に終了 利用少なく - CNET Japan</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTE1FSDZ6NWo4NzVtZ0xNeVc1TndJZ3hqSEc2VUQ4NUZibkE0eGNvZU81aXF5cmJOZlhWSC1GV19uTW51VmRTSG5INjg0Uno4ODkxN3c?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiUkFVX3lxTE1FSDZ6NWo4NzVtZ0xNeVc1TndJZ3hqSEc2VUQ4NUZibkE0eGNvZU81aXF5cmJOZlhWSC1GV19uTW51VmRTSG5INjg0Uno4ODkxN3c?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiiwFBVV95cUxNenJQZTVxaTBIdlRVdU5GdGJoYm5fTDVuU1M4MWFFRjcxUmszVlA1a2owanpObnhsVHBqaEMxVkhId2ZNdjJzaFVDUEIwTUZBYUtyVmRReWVjLVZXX1A4SmY0UFdfRkpuY0hDZGgxc2tzVW5ORXV3TDNQOUFZMGdZbzRlQkVfRUdkaXhJ?oc=5" target="_blank">Google、クリスマスの不正侵入でGemini 4のコードが盗まれたと発表 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiiwFBVV95cUxNenJQZTVxaTBIdlRVdU5GdGJoYm5fTDVuU1M4MWFFRjcxUmszVlA1a2owanpObnhsVHBqaEMxVkhId2ZNdjJzaFVDUEIwTUZBYUtyVmRReWVjLVZXX1A4SmY0UFdfRkpuY0hDZGgxc2tzVW5ORXV3TDNQOUFZMGdZbzRlQkVfRUdkaXhJ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiiwFBVV95cUxNenJQZTVxaTBIdlRVdU5GdGJoYm5fTDVuU1M4MWFFRjcxUmszVlA1a2owanpObnhsVHBqaEMxVkhId2ZNdjJzaFVDUEIwTUZBYUtyVmRReWVjLVZXX1A4SmY0UFdfRkpuY0hDZGgxc2tzVW5ORXV3TDNQOUFZMGdZbzRlQkVfRUdkaXhJ?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_13">
+  <h2 class="source-title" style="border-left-color:#bf0077;"><span class="kw-badge" style="background:#bf0077;">🔑</span> GPT <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE5sN2FXRjVFcjA4aGsxd3NBa1ZkaEdwenN4Zm1RRzlrYm85a3NVTnJDQ0NZbVBydVZwMENaY29LT3hqMXNjV0NNZFhSVDlMMHVnbGk3U3Q3TkZkZTdMVXpMeTU5WG5JRl9CeTM3WGdodnJfbVUyYjlDNmZwLTNZQQ?oc=5" target="_blank">GPT-Live 1.2で2回目以降の委任が失敗するとの報告 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE5sN2FXRjVFcjA4aGsxd3NBa1ZkaEdwenN4Zm1RRzlrYm85a3NVTnJDQ0NZbVBydVZwMENaY29LT3hqMXNjV0NNZFhSVDlMMHVnbGk3U3Q3TkZkZTdMVXpMeTU5WG5JRl9CeTM3WGdodnJfbVUyYjlDNmZwLTNZQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMifkFVX3lxTE5sN2FXRjVFcjA4aGsxd3NBa1ZkaEdwenN4Zm1RRzlrYm85a3NVTnJDQ0NZbVBydVZwMENaY29LT3hqMXNjV0NNZFhSVDlMMHVnbGk3U3Q3TkZkZTdMVXpMeTU5WG5JRl9CeTM3WGdodnJfbVUyYjlDNmZwLTNZQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMisgJBVV95cUxQN2lmX3V3VnRweGdxNjYzeHQ3b3IyMlRjd21yYlF6bjFEajRvdUg5Vk04SkZRU2hHOXpCVVpFc0lOV1EzY0Vkc2FGZUk4c1Y5QUNTSXdISDBGNGZwSUFXRE8zbW80MzBZbDh2MkxkbV9QV0tseHhsSVpLcV8tYndqNjg1b3ZZcHFhbUlQLTBZbnFMNjUzWVNSd1I2YzNTM2RsY0xsREZ1M25nYzIwTm85b1IteHAxRHRZZGhDYnd0QjFsWTViaVlEVnlPMERSNXJoZ3FvcnZkMC1Wcl9CNGNMdTBNMDFVeG5FOElhMzhDaHBvenFoMnNQeE04NkIxYzhfRTBlN3lRZ2VsNHdnTzRBRW9GUkI3UXFpeWJrcUJvMWx4RHROWXlmWW5YNHhMck1WM2c?oc=5" target="_blank">Grok 5がGPT-6.3に迫る性能を約3分の1のコストで実現 ただし使える人はまだわずか - Martin Cid Magazine</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMisgJBVV95cUxQN2lmX3V3VnRweGdxNjYzeHQ3b3IyMlRjd21yYlF6bjFEajRvdUg5Vk04SkZRU2hHOXpCVVpFc0lOV1EzY0Vkc2FGZUk4c1Y5QUNTSXdISDBGNGZwSUFXRE8zbW80MzBZbDh2MkxkbV9QV0tseHhsSVpLcV8tYndqNjg1b3ZZcHFhbUlQLTBZbnFMNjUzWVNSd1I2YzNTM2RsY0xsREZ1M25nYzIwTm85b1IteHAxRHRZZGhDYnd0QjFsWTViaVlEVnlPMERSNXJoZ3FvcnZkMC1Wcl9CNGNMdTBNMDFVeG5FOElhMzhDaHBvenFoMnNQeE04NkIxYzhfRTBlN3lRZ2VsNHdnTzRBRW9GUkI3UXFpeWJrcUJvMWx4RHROWXlmWW5YNHhMck1WM2c?oc=5" target="_blank">https://news.google.com/rss/articles/CBMisgJBVV95cUxQN2lmX3V3VnRweGdxNjYzeHQ3b3IyMlRjd21yYlF6bjFEajRvdUg5Vk04SkZRU2hHOXpCVVpFc0lOV1EzY0Vkc2FGZUk4c1Y5QUNTSXdISDBGNGZwSUFXRE8zbW80MzBZbDh2MkxkbV9QV0tseHhsSVpLcV8tYndqNjg1b3ZZcHFhbUlQLTBZbnFMNjUzWVNSd1I2YzNTM2RsY0xsREZ1M25nYzIwTm85b1IteHAxRHRZZGhDYnd0QjFsWTViaVlEVnlPMERSNXJoZ3FvcnZkMC1Wcl9CNGNMdTBNMDFVeG5FOElhMzhDaHBvenFoMnNQeE04NkIxYzhfRTBlN3lRZ2VsNHdnTzRBRW9GUkI3UXFpeWJrcUJvMWx4RHROWXlmWW5YNHhMck1WM2c?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_14">
+  <h2 class="source-title" style="border-left-color:#498205;"><span class="kw-badge" style="background:#498205;">🔑</span> Llama <span class="source-count">(4件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxOMDlIZllxVkRJYkJFTkZMYXRUeWpBTGdsaTR6c0hROS00MkllZ2xQWnAybW4wUTBaX3NTSFlvV0hfOUVqQ2d2OXkxNWxiTkcyZUNBTndUZmVnVVpBSGhUYzJaYnVGd19MUXpJMHk4UkRLZTJVc3FWUzBoVnc1YWd3RW1LU0RWY19sMXllbDVFX1htMERtbFE?oc=5" target="_blank">llama.cpp 1.3.0が公開、VRAM 12-24 GBの環境で何が変わるのか - Pasquale Pillitteri</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMilgFBVV95cUxOMDlIZllxVkRJYkJFTkZMYXRUeWpBTGdsaTR6c0hROS00MkllZ2xQWnAybW4wUTBaX3NTSFlvV0hfOUVqQ2d2OXkxNWxiTkcyZUNBTndUZmVnVVpBSGhUYzJaYnVGd19MUXpJMHk4UkRLZTJVc3FWUzBoVnc1YWd3RW1LU0RWY19sMXllbDVFX1htMERtbFE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMilgFBVV95cUxOMDlIZllxVkRJYkJFTkZMYXRUeWpBTGdsaTR6c0hROS00MkllZ2xQWnAybW4wUTBaX3NTSFlvV0hfOUVqQ2d2OXkxNWxiTkcyZUNBTndUZmVnVVpBSGhUYzJaYnVGd19MUXpJMHk4UkRLZTJVc3FWUzBoVnc1YWd3RW1LU0RWY19sMXllbDVFX1htMERtbFE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNODY5YjJ3VDVScDNYekJoWUloNkFNTDhEeC1Kcjc5RkNZVzBVbnF5TU8xM3VuTFk2XzZlNWF1TmhiNkk0enBWbjBHZ2pVbFRsUjNVTkdYSVcxRm5jUEl0ZmYzWDJrX1JUTzhybzUyajMtRHAwWHl3enVYZG80anFwVDlR?oc=5" target="_blank">llama.cpp b13836、CUDAのフュージョンデバッグ機能を追加 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNODY5YjJ3VDVScDNYekJoWUloNkFNTDhEeC1Kcjc5RkNZVzBVbnF5TU8xM3VuTFk2XzZlNWF1TmhiNkk0enBWbjBHZ2pVbFRsUjNVTkdYSVcxRm5jUEl0ZmYzWDJrX1JUTzhybzUyajMtRHAwWHl3enVYZG80anFwVDlR?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiggFBVV95cUxNODY5YjJ3VDVScDNYekJoWUloNkFNTDhEeC1Kcjc5RkNZVzBVbnF5TU8xM3VuTFk2XzZlNWF1TmhiNkk0enBWbjBHZ2pVbFRsUjNVTkdYSVcxRm5jUEl0ZmYzWDJrX1JUTzhybzUyajMtRHAwWHl3enVYZG80anFwVDlR?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPSFBUWk5NNGhiOFo2N3FjekpsY1Q4c2hQWDdEdEtfYmVLMkxzWmxYajM3dUdQOW9aa3g0YlowMzBYcXZVMWxVQ0Y1eG4yTUphaE1PMVdsb1lnRnVpRDh3QnJDYXpQZFd4LVdoLU5xUmNXYk12azROcW1IMFdJZnJHVg?oc=5" target="_blank">llama.cpp b13842、yield時の不要なワーカー起動を削減 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMigAFBVV95cUxPSFBUWk5NNGhiOFo2N3FjekpsY1Q4c2hQWDdEdEtfYmVLMkxzWmxYajM3dUdQOW9aa3g0YlowMzBYcXZVMWxVQ0Y1eG4yTUphaE1PMVdsb1lnRnVpRDh3QnJDYXpQZFd4LVdoLU5xUmNXYk12azROcW1IMFdJZnJHVg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMigAFBVV95cUxPSFBUWk5NNGhiOFo2N3FjekpsY1Q4c2hQWDdEdEtfYmVLMkxzWmxYajM3dUdQOW9aa3g0YlowMzBYcXZVMWxVQ0Y1eG4yTUphaE1PMVdsb1lnRnVpRDh3QnJDYXpQZFd4LVdoLU5xUmNXYk12azROcW1IMFdJZnJHVg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNemVqV2lSd2NFbmtuMWkwUVlQVUpKd2FJeFRDdjVWblgxckpOYmxHREJqVHowTDIwTjE4WWJuZUdJcmJYS3BHOS04MTZ1alJPRlFKSHR0QzM1Y1pQSkR3MzIwSzhsaU01QmQwSTB1YjhoRjJvakFEaHQzQVRCUW1HRVBB?oc=5" target="_blank">llama.cpp b13815、Intel Xe2向けVulkan処理を調整 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiggFBVV95cUxNemVqV2lSd2NFbmtuMWkwUVlQVUpKd2FJeFRDdjVWblgxckpOYmxHREJqVHowTDIwTjE4WWJuZUdJcmJYS3BHOS04MTZ1alJPRlFKSHR0QzM1Y1pQSkR3MzIwSzhsaU01QmQwSTB1YjhoRjJvakFEaHQzQVRCUW1HRVBB?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiggFBVV95cUxNemVqV2lSd2NFbmtuMWkwUVlQVUpKd2FJeFRDdjVWblgxckpOYmxHREJqVHowTDIwTjE4WWJuZUdJcmJYS3BHOS04MTZ1alJPRlFKSHR0QzM1Y1pQSkR3MzIwSzhsaU01QmQwSTB1YjhoRjJvakFEaHQzQVRCUW1HRVBB?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_15">
+  <h2 class="source-title" style="border-left-color:#7a7574;"><span class="kw-badge" style="background:#7a7574;">🔑</span> LLM <span class="source-count">(3件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE93amt4QkZ6WXVaMDA0NUlEOXpxRmtMRVRpbWdGTGU0QW41TTNDTVNiakotc0NuRElfY0lNX0NEdUVFRW96d3RkMnlMenRuU2xISHlkTzg4V2dHMEJxaUY2R1Q3cDR0c1AzcnBETWZ4dXN2Zw?oc=5" target="_blank">業務アプリケーション生成における人と LLM の境界――仕様が決めていない判断を、LLM はどう埋めるのか（論文解説） - Amazon Web Services</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE93amt4QkZ6WXVaMDA0NUlEOXpxRmtMRVRpbWdGTGU0QW41TTNDTVNiakotc0NuRElfY0lNX0NEdUVFRW96d3RkMnlMenRuU2xISHlkTzg4V2dHMEJxaUY2R1Q3cDR0c1AzcnBETWZ4dXN2Zw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMickFVX3lxTE93amt4QkZ6WXVaMDA0NUlEOXpxRmtMRVRpbWdGTGU0QW41TTNDTVNiakotc0NuRElfY0lNX0NEdUVFRW96d3RkMnlMenRuU2xISHlkTzg4V2dHMEJxaUY2R1Q3cDR0c1AzcnBETWZ4dXN2Zw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE9VSnpvM0paVlJDNTZPbjZoc1U1T1h4N2NPUEFxa3E5UU92VUZkZHlYemoxcy1YdktqTFY2UUNVaGFWZUxQUDNIdm1UZHZkVFJvLUc5anFrTjZseHM1dkNsX3MzTEhJelFWaEZxMmxwLWNzZw?oc=5" target="_blank">LLM改変で「裏口」仕込む新手法 合言葉で攻撃コマンド生成 - 日経クロステック</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE9VSnpvM0paVlJDNTZPbjZoc1U1T1h4N2NPUEFxa3E5UU92VUZkZHlYemoxcy1YdktqTFY2UUNVaGFWZUxQUDNIdm1UZHZkVFJvLUc5anFrTjZseHM1dkNsX3MzTEhJelFWaEZxMmxwLWNzZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMickFVX3lxTE9VSnpvM0paVlJDNTZPbjZoc1U1T1h4N2NPUEFxa3E5UU92VUZkZHlYemoxcy1YdktqTFY2UUNVaGFWZUxQUDNIdm1UZHZkVFJvLUc5anFrTjZseHM1dkNsX3MzTEhJelFWaEZxMmxwLWNzZw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNaHBRQjUzR19qVEdmZW5mbWE5LWcybEltSVdIVmhBbDQ2QWZDQmhvTmpUX1RaQllVS0NSYTFvSDA5OXZTQ0o0TlNlcGtnaU9aSTFzb19BSUdGTEczVngwZFdHbVJaXzR6MUdZakUtMHd0ZWhFMkR0Z3VTb1dxMzhFTFN4dnZIOXM?oc=5" target="_blank">Cast、AIエージェントの配置最適化でLLMの遅延削減を目指す - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxNaHBRQjUzR19qVEdmZW5mbWE5LWcybEltSVdIVmhBbDQ2QWZDQmhvTmpUX1RaQllVS0NSYTFvSDA5OXZTQ0o0TlNlcGtnaU9aSTFzb19BSUdGTEczVngwZFdHbVJaXzR6MUdZakUtMHd0ZWhFMkR0Z3VTb1dxMzhFTFN4dnZIOXM?oc=5" target="_blank">https://news.google.com/rss/articles/CBMihwFBVV95cUxNaHBRQjUzR19qVEdmZW5mbWE5LWcybEltSVdIVmhBbDQ2QWZDQmhvTmpUX1RaQllVS0NSYTFvSDA5OXZTQ0o0TlNlcGtnaU9aSTFzb19BSUdGTEczVngwZFdHbVJaXzR6MUdZakUtMHd0ZWhFMkR0Z3VTb1dxMzhFTFN4dnZIOXM?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_16">
+  <h2 class="source-title" style="border-left-color:#69797e;"><span class="kw-badge" style="background:#69797e;">🔑</span> Meta AI <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE81SC1Zb1ZBdG5DUXRuYnU3S05mMWx0NVY0d3ZYc3N0dmdjZi05OU0zWUdkdWRxRW5hOG9KUGswVHB0YmkyQkpUOXM0WFFsUjh1NWp3VGJUZ1ozZmxSRmwyZTg3OC13V3hrSzRaS2lQSHF0Qjli?oc=5" target="_blank">Meta、AI訓練向けに10億ドル投じて書籍購入・スキャンへ 裁判所文書で3年間に2700万冊の海賊版ダウンロードが判明 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE81SC1Zb1ZBdG5DUXRuYnU3S05mMWx0NVY0d3ZYc3N0dmdjZi05OU0zWUdkdWRxRW5hOG9KUGswVHB0YmkyQkpUOXM0WFFsUjh1NWp3VGJUZ1ozZmxSRmwyZTg3OC13V3hrSzRaS2lQSHF0Qjli?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE81SC1Zb1ZBdG5DUXRuYnU3S05mMWx0NVY0d3ZYc3N0dmdjZi05OU0zWUdkdWRxRW5hOG9KUGswVHB0YmkyQkpUOXM0WFFsUjh1NWp3VGJUZ1ozZmxSRmwyZTg3OC13V3hrSzRaS2lQSHF0Qjli?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRDFLak5ld245b2RHX1NGcWd4UGVjNUY1UzdpY0xoeGVQa3NNcU5ycHpVTlBjRG9LT3JSZ0t0Qm9uamdyaDM1MEZ0Ujc3VFhIQ2FmRlM2S3QyUzRhRzlibGl0SFVBd0RVNTBuU1U2UmNYRXFJ?oc=5" target="_blank">米カリフォルニア州選出議員、流出発言を巡りザッカーバーグ氏にMeta AI責任者の解任を要求 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRDFLak5ld245b2RHX1NGcWd4UGVjNUY1UzdpY0xoeGVQa3NNcU5ycHpVTlBjRG9LT3JSZ0t0Qm9uamdyaDM1MEZ0Ujc3VFhIQ2FmRlM2S3QyUzRhRzlibGl0SFVBd0RVNTBuU1U2UmNYRXFJ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE1JRDFLak5ld245b2RHX1NGcWd4UGVjNUY1UzdpY0xoeGVQa3NNcU5ycHpVTlBjRG9LT3JSZ0t0Qm9uamdyaDM1MEZ0Ujc3VFhIQ2FmRlM2S3QyUzRhRzlibGl0SFVBd0RVNTBuU1U2UmNYRXFJ?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_17">
+  <h2 class="source-title" style="border-left-color:#767676;"><span class="kw-badge" style="background:#767676;">🔑</span> Microsoft AI <span class="source-count">(5件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1uVDczWXhnbDBoX2x1U1BoNDZySzVNZ1NQWEZaMmZIVngwRHZpbzZ5LXJWempDNG5ROEhvSGdISnlfVjBfRldoS3lyQlN0OFhnNUFuWGVrOE9XQ2RWVGRGZmtKY2w3LVlBYVdWbUtn?oc=5" target="_blank">Microsoft AI部門CEO・スレイマン「2027年末にAIは人間を超える」— 再帰的自己改善の即時規制と収益自律型AIエージェントの禁止を訴える - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1uVDczWXhnbDBoX2x1U1BoNDZySzVNZ1NQWEZaMmZIVngwRHZpbzZ5LXJWempDNG5ROEhvSGdISnlfVjBfRldoS3lyQlN0OFhnNUFuWGVrOE9XQ2RWVGRGZmtKY2w3LVlBYVdWbUtn?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE1uVDczWXhnbDBoX2x1U1BoNDZySzVNZ1NQWEZaMmZIVngwRHZpbzZ5LXJWempDNG5ROEhvSGdISnlfVjBfRldoS3lyQlN0OFhnNUFuWGVrOE9XQ2RWVGRGZmtKY2w3LVlBYVdWbUtn?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5lSl9fYkkxX1kta0lPeUpybjM4OENWSEEtd1NycGdpVnJjMmNFc1UtODBqRHJfVWk3UVQ0OGplNTV1enVDempNMEtNaGEyUE1NTWcyYWtZVkU4MkhMN3VpbmpaY21rUldoSEZpRzkzWUlyVi1V?oc=5" target="_blank">MicrosoftのAI責任者「2027年、人間の制御を外れたAIの大事故が起きる」 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5lSl9fYkkxX1kta0lPeUpybjM4OENWSEEtd1NycGdpVnJjMmNFc1UtODBqRHJfVWk3UVQ0OGplNTV1enVDempNMEtNaGEyUE1NTWcyYWtZVkU4MkhMN3VpbmpaY21rUldoSEZpRzkzWUlyVi1V?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE5lSl9fYkkxX1kta0lPeUpybjM4OENWSEEtd1NycGdpVnJjMmNFc1UtODBqRHJfVWk3UVQ0OGplNTV1enVDempNMEtNaGEyUE1NTWcyYWtZVkU4MkhMN3VpbmpaY21rUldoSEZpRzkzWUlyVi1V?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxNT0t2NGRBcHVPckotb2JPLVpkMnRJOXRVTDMzVlhGdUtUcFowNGpkN3VYZk5TbndjaEFwYjl1amJQdGcyd2pBQmZIVEE1alVYb18tVGI4TVlVTEJRUEJkRGdjanMzRnlpYk1OQW5RUWhFQkh3ZGpoNmMxSnA2YjRSSktrb1BfYWRZUENnLUdvWEtKNzhjOC0xU0o1WHVTTG83ZzRBNVA2U0NZd0NQYktuaFg3bzNTZw?oc=5" target="_blank">Microsoft、サイバーセキュリティ向けAI「MAI Cyber 2 Flash」をMDASHに導入 - 디지털투데이</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxNT0t2NGRBcHVPckotb2JPLVpkMnRJOXRVTDMzVlhGdUtUcFowNGpkN3VYZk5TbndjaEFwYjl1amJQdGcyd2pBQmZIVEE1alVYb18tVGI4TVlVTEJRUEJkRGdjanMzRnlpYk1OQW5RUWhFQkh3ZGpoNmMxSnA2YjRSSktrb1BfYWRZUENnLUdvWEtKNzhjOC0xU0o1WHVTTG83ZzRBNVA2U0NZd0NQYktuaFg3bzNTZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMitgFBVV95cUxNT0t2NGRBcHVPckotb2JPLVpkMnRJOXRVTDMzVlhGdUtUcFowNGpkN3VYZk5TbndjaEFwYjl1amJQdGcyd2pBQmZIVEE1alVYb18tVGI4TVlVTEJRUEJkRGdjanMzRnlpYk1OQW5RUWhFQkh3ZGpoNmMxSnA2YjRSSktrb1BfYWRZUENnLUdvWEtKNzhjOC0xU0o1WHVTTG83ZzRBNVA2U0NZd0NQYktuaFg3bzNTZw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5fYWVHR3ZxanJwYUF1bjE5cnh5NHR3U3hBR3duWkllNmJMd1hfN3B3OEhiZVVjYXZFdEFHX2dxMzZZNWw3TnZlM0hUUURXVGVVb2FqR2FiTEhpcmR2UjZZaGczeTZLZ2syeFRwdUZnOElqM2xl?oc=5" target="_blank">2027年開幕、予測が一斉に登場：AIの自主研究開発、超知能、10倍のサイバー攻撃リスクが同舞台に - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5fYWVHR3ZxanJwYUF1bjE5cnh5NHR3U3hBR3duWkllNmJMd1hfN3B3OEhiZVVjYXZFdEFHX2dxMzZZNWw3TnZlM0hUUURXVGVVb2FqR2FiTEhpcmR2UjZZaGczeTZLZ2syeFRwdUZnOElqM2xl?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE5fYWVHR3ZxanJwYUF1bjE5cnh5NHR3U3hBR3duWkllNmJMd1hfN3B3OEhiZVVjYXZFdEFHX2dxMzZZNWw3TnZlM0hUUURXVGVVb2FqR2FiTEhpcmR2UjZZaGczeTZLZ2syeFRwdUZnOElqM2xl?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5PRUtmeEVhczhHYjBXZnplNzhFcTBuSkExVUZnVlRBaEVjQ0dLYk5qV04wc29JV2c2OHdpVHZOcWJZR29wS3JDUEJJVE1ycEUxVjE1Y3JRVTJPVmJvWS05eWJTQkFtUWpmb0E5N0FrcnhoeUVG?oc=5" target="_blank">マイクロソフトの開発者アドボケイト、「ソフトウェアは終わった」と宣言 AIがエンジニアリングスキルを消滅させる - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5PRUtmeEVhczhHYjBXZnplNzhFcTBuSkExVUZnVlRBaEVjQ0dLYk5qV04wc29JV2c2OHdpVHZOcWJZR29wS3JDUEJJVE1ycEUxVjE1Y3JRVTJPVmJvWS05eWJTQkFtUWpmb0E5N0FrcnhoeUVG?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE5PRUtmeEVhczhHYjBXZnplNzhFcTBuSkExVUZnVlRBaEVjQ0dLYk5qV04wc29JV2c2OHdpVHZOcWJZR29wS3JDUEJJVE1ycEUxVjE1Y3JRVTJPVmJvWS05eWJTQkFtUWpmb0E5N0FrcnhoeUVG?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_18">
+  <h2 class="source-title" style="border-left-color:#0063b1;"><span class="kw-badge" style="background:#0063b1;">🔑</span> NVIDIA AI <span class="source-count">(6件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqRk5mWnFDRTMxMUpyOFNhQV9VTFdjZi1fWHFZdzBWcTlJdXNKWGRNZVhBYXhnTmJfQmZLd3Z2bmVpbTJfaFR4cnFUczRjTWh5bUdqeVR5anplQQ?oc=5" target="_blank">アンソロピック上場とエヌビディア失速で読み解く「2027年」AI市場 - Forbes JAPAN</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqRk5mWnFDRTMxMUpyOFNhQV9VTFdjZi1fWHFZdzBWcTlJdXNKWGRNZVhBYXhnTmJfQmZLd3Z2bmVpbTJfaFR4cnFUczRjTWh5bUdqeVR5anplQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTFBqRk5mWnFDRTMxMUpyOFNhQV9VTFdjZi1fWHFZdzBWcTlJdXNKWGRNZVhBYXhnTmJfQmZLd3Z2bmVpbTJfaFR4cnFUczRjTWh5bUdqeVR5anplQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxNQng4cHdNdjdFSzcwYnpuN3I3eTF1RUF1dmtfS0M4cUc3RmlfUFcyMjk0dkRzZnpSbERpLWQ1RmVDaWZyOFpmQ0NRZld2SWNNZmtoMTJkSk9udXlJLWZ3M2JuY3JXTDdfZFlFWXVCQktvaWxyNndLX3g3ckpER3RDeFl1UjBpTEVxTDZXbw?oc=5" target="_blank">焦るオープンAI､揺らぐNVIDIA 米駐在記者が27年を展望 - 日本経済新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMijAFBVV95cUxNQng4cHdNdjdFSzcwYnpuN3I3eTF1RUF1dmtfS0M4cUc3RmlfUFcyMjk0dkRzZnpSbERpLWQ1RmVDaWZyOFpmQ0NRZld2SWNNZmtoMTJkSk9udXlJLWZ3M2JuY3JXTDdfZFlFWXVCQktvaWxyNndLX3g3ckpER3RDeFl1UjBpTEVxTDZXbw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMijAFBVV95cUxNQng4cHdNdjdFSzcwYnpuN3I3eTF1RUF1dmtfS0M4cUc3RmlfUFcyMjk0dkRzZnpSbERpLWQ1RmVDaWZyOFpmQ0NRZld2SWNNZmtoMTJkSk9udXlJLWZ3M2JuY3JXTDdfZFlFWXVCQktvaWxyNndLX3g3ckpER3RDeFl1UjBpTEVxTDZXbw?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=9984" target="_blank" class="stock-link">9984</a><span class="stock-company">ソフトバンクグループ</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1OaW9EaGJBeXJFZmlKUjlwNzBKS3dqUGpCSHdCR2xlckZpakxhbVkxV2dJWjUzU25wUVNYSmZPNUJOSHhjS2lnbmwwODk5R3JzZXZvdjRQZGZqSlVoek1Da0hybDVLNTA4MThBY1VB?oc=5" target="_blank">NVIDIAがサムスンに6,100億円を先払いしてAIチップ基板ラインを独占確保 — AMDとBroadcomは残り枠を奪い合う羽目に - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1OaW9EaGJBeXJFZmlKUjlwNzBKS3dqUGpCSHdCR2xlckZpakxhbVkxV2dJWjUzU25wUVNYSmZPNUJOSHhjS2lnbmwwODk5R3JzZXZvdjRQZGZqSlVoek1Da0hybDVLNTA4MThBY1VB?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE1OaW9EaGJBeXJFZmlKUjlwNzBKS3dqUGpCSHdCR2xlckZpakxhbVkxV2dJWjUzU25wUVNYSmZPNUJOSHhjS2lnbmwwODk5R3JzZXZvdjRQZGZqSlVoek1Da0hybDVLNTA4MThBY1VB?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=4062" target="_blank" class="stock-link">4062</a><span class="stock-company">イビデン</span><a href="https://kabutan.jp/stock/?code=2802" target="_blank" class="stock-link">2802</a><span class="stock-company">味の素</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE0yellVTkRwQms4R01BZjR1WlZQVkhWLXlZMk5zVDg2OUhmSk9odl9lZFVjNTgzTjJocTQ3Q1V3elNIaDNYdlRCTEdBSXhsMmFVVjI0?oc=5" target="_blank">NVIDIAの研究「SceneAnything」、動画1本から編集できる3D場面を作る 主な結果はClaude Opus 5.5を使用 - innovaTopia</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE0yellVTkRwQms4R01BZjR1WlZQVkhWLXlZMk5zVDg2OUhmSk9odl9lZFVjNTgzTjJocTQ3Q1V3elNIaDNYdlRCTEdBSXhsMmFVVjI0?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiU0FVX3lxTE0yellVTkRwQms4R01BZjR1WlZQVkhWLXlZMk5zVDg2OUhmSk9odl9lZFVjNTgzTjJocTQ3Q1V3elNIaDNYdlRCTEdBSXhsMmFVVjI0?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBjN1dKeXJweEs2bjJNcVhuRDd1aElQdWVUV2lZcnNjN1FHajJLMkU0TVo1aVBMOW1QMDdidDgwU0tVYkZOZWVnNWh5SXpZQlJzbi1tVEJMT0lMRk92OHc3V3lQSDhBbE5EaXpLaTc0ZmxpQ0hx?oc=5" target="_blank">エヌビディア、68億ドル出資か 韓国のSamsung Electro-MechanicsのAIパッケージ基板2工場建設を支援 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBjN1dKeXJweEs2bjJNcVhuRDd1aElQdWVUV2lZcnNjN1FHajJLMkU0TVo1aVBMOW1QMDdidDgwU0tVYkZOZWVnNWh5SXpZQlJzbi1tVEJMT0lMRk92OHc3V3lQSDhBbE5EaXpLaTc0ZmxpQ0hx?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTFBjN1dKeXJweEs2bjJNcVhuRDd1aElQdWVUV2lZcnNjN1FHajJLMkU0TVo1aVBMOW1QMDdidDgwU0tVYkZOZWVnNWh5SXpZQlJzbi1tVEJMT0lMRk92OHc3V3lQSDhBbE5EaXpLaTc0ZmxpQ0hx?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=4062" target="_blank" class="stock-link">4062</a><span class="stock-company">イビデン</span><a href="https://kabutan.jp/stock/?code=2802" target="_blank" class="stock-link">2802</a><span class="stock-company">味の素</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1TbGl3ZkFFTE1TR1VPNTU0aGgwb0dqOG8wYnhRMFhLNnlSMTJaRmY1bFhMbjMyZTZGT1lQLUlTakM3MElaRURjaEoxSnI0SkNmcW1vQ3hfZUdJTUxJLXp4SnpHcGxJMUFNVWZsdFBn?oc=5" target="_blank">署名なしに発効——中国への先進AIチップ輸出を全面禁止する新法が本日施行、Nvidiaへの影響は限定的もレアアース報復が本当のリスクに - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1TbGl3ZkFFTE1TR1VPNTU0aGgwb0dqOG8wYnhRMFhLNnlSMTJaRmY1bFhMbjMyZTZGT1lQLUlTakM3MElaRURjaEoxSnI0SkNmcW1vQ3hfZUdJTUxJLXp4SnpHcGxJMUFNVWZsdFBn?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE1TbGl3ZkFFTE1TR1VPNTU0aGgwb0dqOG8wYnhRMFhLNnlSMTJaRmY1bFhMbjMyZTZGT1lQLUlTakM3MElaRURjaEoxSnI0SkNmcW1vQ3hfZUdJTUxJLXp4SnpHcGxJMUFNVWZsdFBn?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_19">
+  <h2 class="source-title" style="border-left-color:#e81123;"><span class="kw-badge" style="background:#e81123;">🔑</span> OpenAI <span class="source-count">(9件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxQNkY5V2llc1FlVVVWaHV0Ml8wbDBxMjNzajMtNFRTN3VneTJrRlRQa05ZTFkzeC1VNmdfM1Q4Q1I1MDA0T0RKUjVWUG5qbnpxS3FZVXJMSHBBREFON0Y5WmlwTU9xYTJzSjV2NUt6S3NuTDFqOXlaZTZFQ1ZIb2hPX2EwajM3cGp3emxpQVZrTFpxa1J6Q1NwM3czaUhWRWVMQ1NTNUlwUUtmMllWQ2xqSnpndDB4UQ?oc=5" target="_blank">Google、アンソロピックとOpenAIに続いて、Geminiの暗号研究を制限 - Business Insider Japan</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMitgFBVV95cUxQNkY5V2llc1FlVVVWaHV0Ml8wbDBxMjNzajMtNFRTN3VneTJrRlRQa05ZTFkzeC1VNmdfM1Q4Q1I1MDA0T0RKUjVWUG5qbnpxS3FZVXJMSHBBREFON0Y5WmlwTU9xYTJzSjV2NUt6S3NuTDFqOXlaZTZFQ1ZIb2hPX2EwajM3cGp3emxpQVZrTFpxa1J6Q1NwM3czaUhWRWVMQ1NTNUlwUUtmMllWQ2xqSnpndDB4UQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMitgFBVV95cUxQNkY5V2llc1FlVVVWaHV0Ml8wbDBxMjNzajMtNFRTN3VneTJrRlRQa05ZTFkzeC1VNmdfM1Q4Q1I1MDA0T0RKUjVWUG5qbnpxS3FZVXJMSHBBREFON0Y5WmlwTU9xYTJzSjV2NUt6S3NuTDFqOXlaZTZFQ1ZIb2hPX2EwajM3cGp3emxpQVZrTFpxa1J6Q1NwM3czaUhWRWVMQ1NTNUlwUUtmMllWQ2xqSnpndDB4UQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE9HR0l0bGhVbG5QRlpJZG05T1VYSWszdkdOa1MyOEV6anJSdFE5WFRLUzJ6d3JfOGlDYVlSdkpIT0p2b1NHYnBBNzFzeTk?oc=5" target="_blank">【2027年大予想】OpenAI幹部も注目する巨大市場とは？ - ダイヤモンド・オンライン</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiTEFVX3lxTE9HR0l0bGhVbG5QRlpJZG05T1VYSWszdkdOa1MyOEV6anJSdFE5WFRLUzJ6d3JfOGlDYVlSdkpIT0p2b1NHYnBBNzFzeTk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiTEFVX3lxTE9HR0l0bGhVbG5QRlpJZG05T1VYSWszdkdOa1MyOEV6anJSdFE5WFRLUzJ6d3JfOGlDYVlSdkpIT0p2b1NHYnBBNzFzeTk?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFBHYlZZdmVkMUdhcVNKZWNseHp5NTFYU2lIZ05kQTdVZHFVM1dGQWNzUjJKbWZyWDF4M1VIWVNvcGVYMVB2aW11SnByWQ?oc=5" target="_blank">OpenAI、自動車関連どうなる？ 資産２億円を築いた投資家が見る2027年の「勝ち筋」 - みんかぶ（マガジン）</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiS0FVX3lxTFBHYlZZdmVkMUdhcVNKZWNseHp5NTFYU2lIZ05kQTdVZHFVM1dGQWNzUjJKbWZyWDF4M1VIWVNvcGVYMVB2aW11SnByWQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiS0FVX3lxTFBHYlZZdmVkMUdhcVNKZWNseHp5NTFYU2lIZ05kQTdVZHFVM1dGQWNzUjJKbWZyWDF4M1VIWVNvcGVYMVB2aW11SnByWQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBIcFpfRllsTndYYVhyYVVlX2NwVngyZFN6dzhOOHVjVWFrN1ZCcDdkRThkU3dOUDBzbDFpdjl6RnUxQUZaMTRIeXh5MWdzajVHbjhLUUJTQ01NTDVfOGsxMXdyTXIyU3cyaEZSak15UFVzNUQ5?oc=5" target="_blank">OpenAI、大晦日にAI生成の論文55本を公開 ペンローズの宇宙検閲仮説に挑戦 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTFBIcFpfRllsTndYYVhyYVVlX2NwVngyZFN6dzhOOHVjVWFrN1ZCcDdkRThkU3dOUDBzbDFpdjl6RnUxQUZaMTRIeXh5MWdzajVHbjhLUUJTQ01NTDVfOGsxMXdyTXIyU3cyaEZSak15UFVzNUQ5?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTFBIcFpfRllsTndYYVhyYVVlX2NwVngyZFN6dzhOOHVjVWFrN1ZCcDdkRThkU3dOUDBzbDFpdjl6RnUxQUZaMTRIeXh5MWdzajVHbjhLUUJTQ01NTDVfOGsxMXdyTXIyU3cyaEZSak15UFVzNUQ5?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNMnNLOXBsZy1SenVJZ2JSblcyYjZCcnlmZVZaU1FWWDhwVm0tbzE2TTNjbktSUnExbk1HYjhoUGpzeUduaVVsMHdITWFVaGFEeHpsSjdMWkMtNWVxQUpxZjlFT3lPZ2xvOXU4XzFsN1hKS1FyekI0ajhlVDlrbUN6cGtWNE9ueVpnTTFiRWxMdlBKQQ?oc=5" target="_blank">OpenAI、リーマン予想の大証明を主張する全29編のテンソル論文シリーズを公開 - Unite.AI</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMikgFBVV95cUxNMnNLOXBsZy1SenVJZ2JSblcyYjZCcnlmZVZaU1FWWDhwVm0tbzE2TTNjbktSUnExbk1HYjhoUGpzeUduaVVsMHdITWFVaGFEeHpsSjdMWkMtNWVxQUpxZjlFT3lPZ2xvOXU4XzFsN1hKS1FyekI0ajhlVDlrbUN6cGtWNE9ueVpnTTFiRWxMdlBKQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMikgFBVV95cUxNMnNLOXBsZy1SenVJZ2JSblcyYjZCcnlmZVZaU1FWWDhwVm0tbzE2TTNjbktSUnExbk1HYjhoUGpzeUduaVVsMHdITWFVaGFEeHpsSjdMWkMtNWVxQUpxZjlFT3lPZ2xvOXU4XzFsN1hKS1FyekI0ajhlVDlrbUN6cGtWNE9ueVpnTTFiRWxMdlBKQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE05M2pnS0pCNG01bVc1V3NYdHhzTlo3emVpUllHWHFBVFpsYmJVS0RiNUN4TUZ0WmZyaThNX0JNdUpJODAyQUg2MUw5WV9GV3oxay05c1FyX2Z4cVZnVjVRQjdkSGFWT1V3R1FPbk53?oc=5" target="_blank">OpenAI財団が10億ドルの助成目標を3ヶ月前倒しで達成 — モデル非依存の異例支援体制と「Frontier for All」フェロー派遣プログラムを始動 - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE05M2pnS0pCNG01bVc1V3NYdHhzTlo3emVpUllHWHFBVFpsYmJVS0RiNUN4TUZ0WmZyaThNX0JNdUpJODAyQUg2MUw5WV9GV3oxay05c1FyX2Z4cVZnVjVRQjdkSGFWT1V3R1FPbk53?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE05M2pnS0pCNG01bVc1V3NYdHhzTlo3emVpUllHWHFBVFpsYmJVS0RiNUN4TUZ0WmZyaThNX0JNdUpJODAyQUg2MUw5WV9GV3oxay05c1FyX2Z4cVZnVjVRQjdkSGFWT1V3R1FPbk53?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTFB2U0VJM1NGWFVFQkJkdmxzR0x0TlAyQ0J6QktUYzIwN1E0Z0hsQ082ZC1Cc0JQeDZ4WDRVTmNsbm9xUk9PVjNuUlJENnd6dURPakVZ?oc=5" target="_blank">【解説】リーマン予想の証明、3つの主張はどこまで確かめられたか Claude・数学者の原稿・OpenAI - innovaTopia</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTFB2U0VJM1NGWFVFQkJkdmxzR0x0TlAyQ0J6QktUYzIwN1E0Z0hsQ082ZC1Cc0JQeDZ4WDRVTmNsbm9xUk9PVjNuUlJENnd6dURPakVZ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiU0FVX3lxTFB2U0VJM1NGWFVFQkJkdmxzR0x0TlAyQ0J6QktUYzIwN1E0Z0hsQ082ZC1Cc0JQeDZ4WDRVTmNsbm9xUk9PVjNuUlJENnd6dURPakVZ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE5BN3ltN0RUTmNyZk42YzlrRjQwV1I0dkZ4Q3h5VGN6SGFwSUpnbko0V0FmV0VsUU1xTHk3LU5JVW1qbXpmUndyVUxEZDVaUmtEdXVmZ3psRUo3UlZVZlhnY3Z3bUhYQUtxV1ozbg?oc=5" target="_blank">OpenAI、自社ファウンドリ保有も排除せず！ハードウェアVPが明かす、AIモデルが自社ASICやAMDプロセッサの設計最適化に貢献 - mashdigi.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTE5BN3ltN0RUTmNyZk42YzlrRjQwV1I0dkZ4Q3h5VGN6SGFwSUpnbko0V0FmV0VsUU1xTHk3LU5JVW1qbXpmUndyVUxEZDVaUmtEdXVmZ3psRUo3UlZVZlhnY3Z3bUhYQUtxV1ozbg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibEFVX3lxTE5BN3ltN0RUTmNyZk42YzlrRjQwV1I0dkZ4Q3h5VGN6SGFwSUpnbko0V0FmV0VsUU1xTHk3LU5JVW1qbXpmUndyVUxEZDVaUmtEdXVmZ3psRUo3UlZVZlhnY3Z3bUhYQUtxV1ozbg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE94WGladXlWTlBLTWU2allnbHgyS1Nucm9ZSU5Hc3hlNDN2ZVJZS0dWY0JJQkJFVENWUHEwNlFzTDF3ZEx2S0pKYXlycHpySjNFZTdyekxCUGFod1VVaVpiVHVGSl9FYV9WTFBnLTN4cE5PMFhT?oc=5" target="_blank">OpenAIハードウェア担当副社長が言及：自社ウエハー工場建設を排除せず、全面的な垂直統合も視野 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE94WGladXlWTlBLTWU2allnbHgyS1Nucm9ZSU5Hc3hlNDN2ZVJZS0dWY0JJQkJFVENWUHEwNlFzTDF3ZEx2S0pKYXlycHpySjNFZTdyekxCUGFod1VVaVpiVHVGSl9FYV9WTFBnLTN4cE5PMFhT?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE94WGladXlWTlBLTWU2allnbHgyS1Nucm9ZSU5Hc3hlNDN2ZVJZS0dWY0JJQkJFVENWUHEwNlFzTDF3ZEx2S0pKYXlycHpySjNFZTdyekxCUGFod1VVaVpiVHVGSl9FYV9WTFBnLTN4cE5PMFhT?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_20">
+  <h2 class="source-title" style="border-left-color:#0078d4;"><span class="kw-badge" style="background:#0078d4;">🔑</span> xAI <span class="source-count">(4件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxNMHRnQ085eXNVeEpObzRSaHNYOXg5NTFTYmU0eVFWVkUtaG5TaWVwWjJlRm1YR1R3LUxYR3doSU9QUnNFelVpeGlzRHZPWVRvNGl6QmFkVEtvRzh2NGxBSEVXTGhTbmk0Rk1mT3Y2dHJ0bS16UUhfNDU0VmJpbVlxZ1M4YWZHb2RYUGRKdjNBVlprNnpsVzlhR1BBbzNLUjRYOVlVb0p1VWRyb2NPdk5BUHVGQlNwanJIVDJnb29aa0M?oc=5" target="_blank">マスク氏、2027年にも最先端AI開発縮小か SpaceXによる計算インフラ販売を主軸に - 디지털투데이</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiwAFBVV95cUxNMHRnQ085eXNVeEpObzRSaHNYOXg5NTFTYmU0eVFWVkUtaG5TaWVwWjJlRm1YR1R3LUxYR3doSU9QUnNFelVpeGlzRHZPWVRvNGl6QmFkVEtvRzh2NGxBSEVXTGhTbmk0Rk1mT3Y2dHJ0bS16UUhfNDU0VmJpbVlxZ1M4YWZHb2RYUGRKdjNBVlprNnpsVzlhR1BBbzNLUjRYOVlVb0p1VWRyb2NPdk5BUHVGQlNwanJIVDJnb29aa0M?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiwAFBVV95cUxNMHRnQ085eXNVeEpObzRSaHNYOXg5NTFTYmU0eVFWVkUtaG5TaWVwWjJlRm1YR1R3LUxYR3doSU9QUnNFelVpeGlzRHZPWVRvNGl6QmFkVEtvRzh2NGxBSEVXTGhTbmk0Rk1mT3Y2dHJ0bS16UUhfNDU0VmJpbVlxZ1M4YWZHb2RYUGRKdjNBVlprNnpsVzlhR1BBbzNLUjRYOVlVb0p1VWRyb2NPdk5BUHVGQlNwanJIVDJnb29aa0M?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5KeHhISDVKMjZPSHNLdVk3emQ4MjlWUm5RVlN3MGtXSUlwSEMwUmdvUnBHMVp1UkZULWpQR3FpMFpJaVVVMkJJajY2UGY2bF95elVlM1lGWXJ0S2MwNHZyaF9UVVk3SkhGYmlmU0tsdVpEdjc4?oc=5" target="_blank">イーロン・マスク氏、AI企業の「ラボ」呼称に猛反発「研究員と自称するな、実態は営利企業だ」 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE5KeHhISDVKMjZPSHNLdVk3emQ4MjlWUm5RVlN3MGtXSUlwSEMwUmdvUnBHMVp1UkZULWpQR3FpMFpJaVVVMkJJajY2UGY2bF95elVlM1lGWXJ0S2MwNHZyaF9UVVk3SkhGYmlmU0tsdVpEdjc4?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE5KeHhISDVKMjZPSHNLdVk3emQ4MjlWUm5RVlN3MGtXSUlwSEMwUmdvUnBHMVp1UkZULWpQR3FpMFpJaVVVMkJJajY2UGY2bF95elVlM1lGWXJ0S2MwNHZyaF9UVVk3SkhGYmlmU0tsdVpEdjc4?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9LNkI4UnI3dG9kdWZDZXNQSW0zX3NwaGNVTlZpcGxFeHVZTVJ6VXFzWm9VYU5ZMlYwNFp1U3VIRzZEM0Z0eUUzNmxQQ1NoVjgtREZzRGpEUnlOMnRaZndGTUtZdGdkY2lJMWtBRDZPdnRLZDBS?oc=5" target="_blank">マスク氏、Grok 5テスト版を一部ユーザーに開放と発表 テスラとSpaceXのエンジニアリング基準テストで最先端モデルを上回ると主張 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE9LNkI4UnI3dG9kdWZDZXNQSW0zX3NwaGNVTlZpcGxFeHVZTVJ6VXFzWm9VYU5ZMlYwNFp1U3VIRzZEM0Z0eUUzNmxQQ1NoVjgtREZzRGpEUnlOMnRaZndGTUtZdGdkY2lJMWtBRDZPdnRLZDBS?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE9LNkI4UnI3dG9kdWZDZXNQSW0zX3NwaGNVTlZpcGxFeHVZTVJ6VXFzWm9VYU5ZMlYwNFp1U3VIRzZEM0Z0eUUzNmxQQ1NoVjgtREZzRGpEUnlOMnRaZndGTUtZdGdkY2lJMWtBRDZPdnRLZDBS?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE15ZVN1WGxXQ2xRb0tlRVpaeGdVdkU2VWxIQmxDTjlHZ0pqU2hhT3VRM09wcG4taFpNbDUyUlNaTHZyYzk2NDhwZ2U2OVRCZ1JwRmM5LUIwRkFVdWtISWc?oc=5" target="_blank">1 XAI（Xai）をUAH（ウクライナ・フリヴニャ）に変換 - Bybit</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE15ZVN1WGxXQ2xRb0tlRVpaeGdVdkU2VWxIQmxDTjlHZ0pqU2hhT3VRM09wcG4taFpNbDUyUlNaTHZyYzk2NDhwZ2U2OVRCZ1JwRmM5LUIwRkFVdWtISWc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE15ZVN1WGxXQ2xRb0tlRVpaeGdVdkU2VWxIQmxDTjlHZ0pqU2hhT3VRM09wcG4taFpNbDUyUlNaTHZyYzk2NDhwZ2U2OVRCZ1JwRmM5LUIwRkFVdWtISWc?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_21">
+  <h2 class="source-title" style="border-left-color:#107c10;"><span class="kw-badge" style="background:#107c10;">🔑</span> プライバシー AI <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNcXBkSHBMZXJuRVh4MHNNM0V3V0JpVDhYV3hwNm9WenhKUDRIeW51RlpVVkdDa2llRG41cnc5NkVuLTluYm5tclhtdGxTSU8zLU9XRDZJU0I1OTVJSG1kaFZxMHVoQ21IelhOb0VfU1d2TDdFSW5xY2J2U0Q2Y2x6a2tWTC1hckxDYkVrRVIyY3Y2NGhVLXN4bERXYw?oc=5" target="_blank">AnthropicのCTO、Claudeのプライバシー上の不備を謝罪し、監査を開始 - Unite.AI</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxNcXBkSHBMZXJuRVh4MHNNM0V3V0JpVDhYV3hwNm9WenhKUDRIeW51RlpVVkdDa2llRG41cnc5NkVuLTluYm5tclhtdGxTSU8zLU9XRDZJU0I1OTVJSG1kaFZxMHVoQ21IelhOb0VfU1d2TDdFSW5xY2J2U0Q2Y2x6a2tWTC1hckxDYkVrRVIyY3Y2NGhVLXN4bERXYw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMimwFBVV95cUxNcXBkSHBMZXJuRVh4MHNNM0V3V0JpVDhYV3hwNm9WenhKUDRIeW51RlpVVkdDa2llRG41cnc5NkVuLTluYm5tclhtdGxTSU8zLU9XRDZJU0I1OTVJSG1kaFZxMHVoQ21IelhOb0VfU1d2TDdFSW5xY2J2U0Q2Y2x6a2tWTC1hckxDYkVrRVIyY3Y2NGhVLXN4bERXYw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE40TU1ZemI2NzdNSENHSkFHVlhaelZKNjZGRFczdnRfdWpjWTdZaUdMdEo0VzQ4VzZGV1h2VzR5cVZWNUVwVUktbjNIcmFBTDk0akhGdjhhMlg4OGRFdW1JSQ?oc=5" target="_blank">PlayStationがプライバシーポリシーを改定、個人情報をAI学習に使う場合があると明記 - AppBank</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE40TU1ZemI2NzdNSENHSkFHVlhaelZKNjZGRFczdnRfdWpjWTdZaUdMdEo0VzQ4VzZGV1h2VzR5cVZWNUVwVUktbjNIcmFBTDk0akhGdjhhMlg4OGRFdW1JSQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiYEFVX3lxTE40TU1ZemI2NzdNSENHSkFHVlhaelZKNjZGRFczdnRfdWpjWTdZaUdMdEo0VzQ4VzZGV1h2VzR5cVZWNUVwVUktbjNIcmFBTDk0akhGdjhhMlg4OGRFdW1JSQ?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=6758" target="_blank" class="stock-link">6758</a><span class="stock-company">ソニーグループ</span></div>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_22">
+  <h2 class="source-title" style="border-left-color:#d83b01;"><span class="kw-badge" style="background:#d83b01;">🔑</span> マルチモーダルAI <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMigwFBVV95cUxNUTFEV3BPWXliMER0YlFLVTBnZzQ4OHNvYTh2M0U0YTJsdEdDT09uWTJCeHpKNGJCOW5yTnlKbHFfaUlUdkRoQ3lBc3ZSazVQWk1VeXpFUTlHN29mbnBVcElldUZpSnlnaDRSSnotSjR2c21sSFN6bmRLaG1tRFVsd19vdw?oc=5" target="_blank">Di Yinらの調査、マルチモーダル学習データの比較枠組みを提示 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMigwFBVV95cUxNUTFEV3BPWXliMER0YlFLVTBnZzQ4OHNvYTh2M0U0YTJsdEdDT09uWTJCeHpKNGJCOW5yTnlKbHFfaUlUdkRoQ3lBc3ZSazVQWk1VeXpFUTlHN29mbnBVcElldUZpSnlnaDRSSnotSjR2c21sSFN6bmRLaG1tRFVsd19vdw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMigwFBVV95cUxNUTFEV3BPWXliMER0YlFLVTBnZzQ4OHNvYTh2M0U0YTJsdEdDT09uWTJCeHpKNGJCOW5yTnlKbHFfaUlUdkRoQ3lBc3ZSazVQWk1VeXpFUTlHN29mbnBVcElldUZpSnlnaDRSSnotSjR2c21sSFN6bmRLaG1tRFVsd19vdw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE1OMXJHZTVxcDVUOFBVcTJQQ3I1eUU0UDROQ3JGd3Vha3VfYVo3UkFwaVpmVU41Q1ZmRzJtbm9BS05aSWlfSTZqbUVZaThOMXhHWndLazlpVEFsNGFpelZ0bHBaNG1EQWs5UTFFTVFVbzVuRVU?oc=5" target="_blank">考察：AI活用が「当たり前」になった今、小規模チームの海外進出が加速する一方で、審美眼・デバッグ・リスク負担が勝負の分かれ目に - mashdigi.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMic0FVX3lxTE1OMXJHZTVxcDVUOFBVcTJQQ3I1eUU0UDROQ3JGd3Vha3VfYVo3UkFwaVpmVU41Q1ZmRzJtbm9BS05aSWlfSTZqbUVZaThOMXhHWndLazlpVEFsNGFpelZ0bHBaNG1EQWs5UTFFTVFVbzVuRVU?oc=5" target="_blank">https://news.google.com/rss/articles/CBMic0FVX3lxTE1OMXJHZTVxcDVUOFBVcTJQQ3I1eUU0UDROQ3JGd3Vha3VfYVo3UkFwaVpmVU41Q1ZmRzJtbm9BS05aSWlfSTZqbUVZaThOMXhHWndLazlpVEFsNGFpelZ0bHBaNG1EQWs5UTFFTVFVbzVuRVU?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_23">
+  <h2 class="source-title" style="border-left-color:#5c2d91;"><span class="kw-badge" style="background:#5c2d91;">🔑</span> ロボティクス <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE80OFdhbVVSREhYQUZLd2RRZTNhTEo4YlhTUjJsR1JOY2lrYUNYQkxkeU85cEowaVkyVTdwdl9pcl9mYWY0SzhyUExpakY2TDJXdTFJa1BVTE1JdnZ5TTA2bFkyTjF0enFoNDZZ?oc=5" target="_blank">22世紀ロボティクス株式会社発足。舞浜製作所を開所し、設立趣意書を発表。準国産ヒューマノイド「D1」の社会実装へ。 - PR TIMES</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTE80OFdhbVVSREhYQUZLd2RRZTNhTEo4YlhTUjJsR1JOY2lrYUNYQkxkeU85cEowaVkyVTdwdl9pcl9mYWY0SzhyUExpakY2TDJXdTFJa1BVTE1JdnZ5TTA2bFkyTjF0enFoNDZZ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMia0FVX3lxTE80OFdhbVVSREhYQUZLd2RRZTNhTEo4YlhTUjJsR1JOY2lrYUNYQkxkeU85cEowaVkyVTdwdl9pcl9mYWY0SzhyUExpakY2TDJXdTFJa1BVTE1JdnZ5TTA2bFkyTjF0enFoNDZZ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxPLWdlN0RGY3NRWU5wZEk5TmozOTBUT0I1YVlDWm41eWFKbXBtZDlVR2JtTzFUbTNpQWlXbE1CT1BaaDgzVmZBNWQ2ZE92T013XzFCekw5V0ZHN1dvSnZhTG95UDZsaVVOeVFLTlBFclZjOUJMc2J5UUVLaUdQNlVPTHdRbFlyX0cyODRHZXlsek5PalVsR1dRTW51Yw?oc=5" target="_blank">Tesla、自律型サッカーと物体操作を披露するOptimus Gen 3を公開 - Unite.AI</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMimwFBVV95cUxPLWdlN0RGY3NRWU5wZEk5TmozOTBUT0I1YVlDWm41eWFKbXBtZDlVR2JtTzFUbTNpQWlXbE1CT1BaaDgzVmZBNWQ2ZE92T013XzFCekw5V0ZHN1dvSnZhTG95UDZsaVVOeVFLTlBFclZjOUJMc2J5UUVLaUdQNlVPTHdRbFlyX0cyODRHZXlsek5PalVsR1dRTW51Yw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMimwFBVV95cUxPLWdlN0RGY3NRWU5wZEk5TmozOTBUT0I1YVlDWm41eWFKbXBtZDlVR2JtTzFUbTNpQWlXbE1CT1BaaDgzVmZBNWQ2ZE92T013XzFCekw5V0ZHN1dvSnZhTG95UDZsaVVOeVFLTlBFclZjOUJMc2J5UUVLaUdQNlVPTHdRbFlyX0cyODRHZXlsek5PalVsR1dRTW51Yw?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_24">
+  <h2 class="source-title" style="border-left-color:#008272;"><span class="kw-badge" style="background:#008272;">🔑</span> 人工知能 <span class="source-count">(9件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTFBieFlLb2pyTWZGdHQ3NzR3NmJNXy12dnVZU1gzSXFyR2JKa3pta1JJOU9WTl9MNmFFcUlJTnZZeXZHWW53QjFRbV82UWRGOXVjY2FIQXFQNWdxN2VfejdnV0VFUXliOG1abDZ0RQ?oc=5" target="_blank">「AI災害」人の悪意6割 誤作動も多発、制御喪失で人類自滅に現実味 - 日本経済新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibEFVX3lxTFBieFlLb2pyTWZGdHQ3NzR3NmJNXy12dnVZU1gzSXFyR2JKa3pta1JJOU9WTl9MNmFFcUlJTnZZeXZHWW53QjFRbV82UWRGOXVjY2FIQXFQNWdxN2VfejdnV0VFUXliOG1abDZ0RQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibEFVX3lxTFBieFlLb2pyTWZGdHQ3NzR3NmJNXy12dnVZU1gzSXFyR2JKa3pta1JJOU9WTl9MNmFFcUlJTnZZeXZHWW53QjFRbV82UWRGOXVjY2FIQXFQNWdxN2VfejdnV0VFUXliOG1abDZ0RQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFB3WFVFSUQ5UVoyemwwb2ZvWDdQMTlrS0J1T3ZJbzZZTEVyYUhnOVk1UG5vZm9nSE5ObzRnRUFnOFp0eWx4NFlHRVdvZnVtUlUzY18xS19DZGhibU9MV0F4WjlneGRmbjcyYlczZkN3bWMwTzNDdl81N1BISFlHMzg?oc=5" target="_blank">このまま超知能AIが生まれれば人類滅亡“ほぼ100％”とみる20歳の研究者 それでも「笑顔で話せる」理由（AERA DIGITAL） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFB3WFVFSUQ5UVoyemwwb2ZvWDdQMTlrS0J1T3ZJbzZZTEVyYUhnOVk1UG5vZm9nSE5ObzRnRUFnOFp0eWx4NFlHRVdvZnVtUlUzY18xS19DZGhibU9MV0F4WjlneGRmbjcyYlczZkN3bWMwTzNDdl81N1BISFlHMzg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTFB3WFVFSUQ5UVoyemwwb2ZvWDdQMTlrS0J1T3ZJbzZZTEVyYUhnOVk1UG5vZm9nSE5ObzRnRUFnOFp0eWx4NFlHRVdvZnVtUlUzY18xS19DZGhibU9MV0F4WjlneGRmbjcyYlczZkN3bWMwTzNDdl81N1BISFlHMzg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFBWWmlYeGdETWRFVUdheUVrXzZ2MWpLazJndUtTenVhZk5pdml4QnBBMzYwOUlrLVJNSDNqNzVtVDVZLW5fSXNzMk1rQ1FieXRsbXc?oc=5" target="_blank">NEC、AI社員237体を人が統治 運用センター「AIOC」始動 年度末1000体視野 - 電波新聞デジタル</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiUkFVX3lxTFBWWmlYeGdETWRFVUdheUVrXzZ2MWpLazJndUtTenVhZk5pdml4QnBBMzYwOUlrLVJNSDNqNzVtVDVZLW5fSXNzMk1rQ1FieXRsbXc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiUkFVX3lxTFBWWmlYeGdETWRFVUdheUVrXzZ2MWpLazJndUtTenVhZk5pdml4QnBBMzYwOUlrLVJNSDNqNzVtVDVZLW5fSXNzMk1rQ1FieXRsbXc?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=6701" target="_blank" class="stock-link">6701</a><span class="stock-company">日本電気</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFA3QkRXZFBrcERWWmZ6SGVkY1pwbDdKTlkybV9aZTlUYzhlVUp1YmxGNHBIWFFLbllpeTdrLUJXMWpsNVlPRmpON1JvdzFJMk5ubGJoaXZhX3g4QQ?oc=5" target="_blank">混雑を避けたいのに、みんな同じ場所へ AI時代のオーバーツーリズム - Forbes JAPAN</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiWkFVX3lxTFA3QkRXZFBrcERWWmZ6SGVkY1pwbDdKTlkybV9aZTlUYzhlVUp1YmxGNHBIWFFLbllpeTdrLUJXMWpsNVlPRmpON1JvdzFJMk5ubGJoaXZhX3g4QQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiWkFVX3lxTFA3QkRXZFBrcERWWmZ6SGVkY1pwbDdKTlkybV9aZTlUYzhlVUp1YmxGNHBIWFFLbllpeTdrLUJXMWpsNVlPRmpON1JvdzFJMk5ubGJoaXZhX3g4QQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5tY280Z0FFdFlrZXB2Wm9zaG9NeTJKV3VxdHExSlF0bmZJNk91cFlnc3ZNaW1MZzdkRFdXdWMwYXdmMXlWaGItcDJOa3A2TEtQcHJmdnN4SFdwWmhKbTctbF9GSQ?oc=5" target="_blank">ＡＩリスク、積極発信 生産性「飛躍的に向上」―山口同友会代表幹事 - 時事ドットコム</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5tY280Z0FFdFlrZXB2Wm9zaG9NeTJKV3VxdHExSlF0bmZJNk91cFlnc3ZNaW1MZzdkRFdXdWMwYXdmMXlWaGItcDJOa3A2TEtQcHJmdnN4SFdwWmhKbTctbF9GSQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiY0FVX3lxTE5tY280Z0FFdFlrZXB2Wm9zaG9NeTJKV3VxdHExSlF0bmZJNk91cFlnc3ZNaW1MZzdkRFdXdWMwYXdmMXlWaGItcDJOa3A2TEtQcHJmdnN4SFdwWmhKbTctbF9GSQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE5vWmFEVG0tbzJ5WU1aTnVuQ3RUTUNjT2J3VEl3YWZlMGY5b0h5T29Qc1F1Y3FZREFtbl9qVUV3VnFNekRxbTlybWxlZXR4N1VSaE42X2JJOE13NXgzVHc?oc=5" target="_blank">お題は「人工知能」 生成AIは1分以上、ねづっちさんは数秒 なぞかけ対決で圧勝、その心は… - 沖縄タイムス社</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE5vWmFEVG0tbzJ5WU1aTnVuQ3RUTUNjT2J3VEl3YWZlMGY5b0h5T29Qc1F1Y3FZREFtbl9qVUV3VnFNekRxbTlybWxlZXR4N1VSaE42X2JJOE13NXgzVHc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE5vWmFEVG0tbzJ5WU1aTnVuQ3RUTUNjT2J3VEl3YWZlMGY5b0h5T29Qc1F1Y3FZREFtbl9qVUV3VnFNekRxbTlybWxlZXR4N1VSaE42X2JJOE13NXgzVHc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9CcFU4WmlJTUZnTm1Na2Z1am1ISFItajR3U1dKT1VrNHhld29ZTFR6bmRsZXd3RXJaNTAzd3lWUXp6X2Y0Z2dncjRpTExKOG5HbHppVmI4MVNnY1BSSDV6U2dRXzZibXNkMzd2WWRfVVZPaURvaFE?oc=5" target="_blank">「AIと落語を作りました」文ジェミと創作 笑いの未来語る 落語家、桂文枝さん 83歳 - 産経ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidkFVX3lxTE9CcFU4WmlJTUZnTm1Na2Z1am1ISFItajR3U1dKT1VrNHhld29ZTFR6bmRsZXd3RXJaNTAzd3lWUXp6X2Y0Z2dncjRpTExKOG5HbHppVmI4MVNnY1BSSDV6U2dRXzZibXNkMzd2WWRfVVZPaURvaFE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidkFVX3lxTE9CcFU4WmlJTUZnTm1Na2Z1am1ISFItajR3U1dKT1VrNHhld29ZTFR6bmRsZXd3RXJaNTAzd3lWUXp6X2Y0Z2dncjRpTExKOG5HbHppVmI4MVNnY1BSSDV6U2dRXzZibXNkMzd2WWRfVVZPaURvaFE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE80UzJEWDMzUVp1OXlBZ281ZmJPSUZEN0x3VDhrQlgwM3p0SndMaEZGS09aMVRkNm56OU9Zc1NCbGc2Z2xYWXJpYWxFdGF0V2NscDZ1XzkySUZ4eTczT2VV?oc=5" target="_blank">又吉直樹｢AI芸人が生まれるかもしれないけれど､視聴者はしんどく感じることもある｣人気芸人･作家が描く｢超AI社会｣ - 東洋経済オンライン</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE80UzJEWDMzUVp1OXlBZ281ZmJPSUZEN0x3VDhrQlgwM3p0SndMaEZGS09aMVRkNm56OU9Zc1NCbGc2Z2xYWXJpYWxFdGF0V2NscDZ1XzkySUZ4eTczT2VV?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiX0FVX3lxTE80UzJEWDMzUVp1OXlBZ281ZmJPSUZEN0x3VDhrQlgwM3p0SndMaEZGS09aMVRkNm56OU9Zc1NCbGc2Z2xYWXJpYWxFdGF0V2NscDZ1XzkySUZ4eTczT2VV?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTFAzbWdLUjhsdkJHY0VRYlRYTUprZWhMSzBfbGd0bUZIX3ZHcHJOTWtLOUd3b3hSMDNGSXlPMnZZTHh3YUNoUDVvcl9uRl9GWUpYeWlVekQtWVZxVFk?oc=5" target="_blank">インタビュー企画 2027 AI時代の補助線 - 上毛新聞電子版</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTFAzbWdLUjhsdkJHY0VRYlRYTUprZWhMSzBfbGd0bUZIX3ZHcHJOTWtLOUd3b3hSMDNGSXlPMnZZTHh3YUNoUDVvcl9uRl9GWUpYeWlVekQtWVZxVFk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiW0FVX3lxTFAzbWdLUjhsdkJHY0VRYlRYTUprZWhMSzBfbGd0bUZIX3ZHcHJOTWtLOUd3b3hSMDNGSXlPMnZZTHh3YUNoUDVvcl9uRl9GWUpYeWlVekQtWVZxVFk?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_25">
+  <h2 class="source-title" style="border-left-color:#004b50;"><span class="kw-badge" style="background:#004b50;">🔑</span> 大規模言語モデル <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBSRHM1dUJ1OF9PQmhobTNCYS04OTAtVXViRzVJRHJZczY3SmlwcVVyREVWVnczQWNCTS1ydF9tWUxPMTNCLUx1d3NpMUtvV0RwOGNOTHk5SWt1UTlQWTZVeVA1cEdLRXBVNEQ1cThycw?oc=5" target="_blank">大規模言語モデル「GPT」の API 連携を活用した、セールスエンゲージメントプラットフォーム「Magic Moment Playbook」の新機能（β版）を開発 - PR TIMES</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-30</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMib0FVX3lxTFBSRHM1dUJ1OF9PQmhobTNCYS04OTAtVXViRzVJRHJZczY3SmlwcVVyREVWVnczQWNCTS1ydF9tWUxPMTNCLUx1d3NpMUtvV0RwOGNOTHk5SWt1UTlQWTZVeVA1cEdLRXBVNEQ1cThycw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMib0FVX3lxTFBSRHM1dUJ1OF9PQmhobTNCYS04OTAtVXViRzVJRHJZczY3SmlwcVVyREVWVnczQWNCTS1ydF9tWUxPMTNCLUx1d3NpMUtvV0RwOGNOTHk5SWt1UTlQWTZVeVA1cEdLRXBVNEQ1cThycw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE82Y1QzbTFFc3plTHNxV1RIdnEzaW1SaVRObzdDZUFvdmZ3bE9Ma0NKMGdQR2NHaHZ6MjBOMzFIeXU1dzVEOEo3SGdQMzRPNmNoTUJZ?oc=5" target="_blank">古本「数十万冊まで買いたい」東京・神田の古書組合にアメリカから届いたメールをたどると… - 東京新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiU0FVX3lxTE82Y1QzbTFFc3plTHNxV1RIdnEzaW1SaVRObzdDZUFvdmZ3bE9Ma0NKMGdQR2NHaHZ6MjBOMzFIeXU1dzVEOEo3SGdQMzRPNmNoTUJZ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiU0FVX3lxTE82Y1QzbTFFc3plTHNxV1RIdnEzaW1SaVRObzdDZUFvdmZ3bE9Ma0NKMGdQR2NHaHZ6MjBOMzFIeXU1dzVEOEo3SGdQMzRPNmNoTUJZ?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_26">
+  <h2 class="source-title" style="border-left-color:#ca5010;"><span class="kw-badge" style="background:#ca5010;">🔑</span> 株式分割 <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1jRFhmelhJdzQxTHJPclh6YTk5N1M2UjJFMjlvZ0VSaS12bW40dnVJcXk5MkFlM2Zld3dCVi1wODl2WmlZRUdfWjk0SFl1OWhZUjllSkpmUmFpcUltMlg4NkZIVks2blBucE9YY0trS1Rfb08tVlNrd0FnQ2lmRVk?oc=5" target="_blank">商船三井が1株を3株に分割、株価は上場来高値を更新。新NISAで100株買ったら、6月の配当はいくら？（LIMO） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1jRFhmelhJdzQxTHJPclh6YTk5N1M2UjJFMjlvZ0VSaS12bW40dnVJcXk5MkFlM2Zld3dCVi1wODl2WmlZRUdfWjk0SFl1OWhZUjllSkpmUmFpcUltMlg4NkZIVks2blBucE9YY0trS1Rfb08tVlNrd0FnQ2lmRVk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE1jRFhmelhJdzQxTHJPclh6YTk5N1M2UjJFMjlvZ0VSaS12bW40dnVJcXk5MkFlM2Zld3dCVi1wODl2WmlZRUdfWjk0SFl1OWhZUjllSkpmUmFpcUltMlg4NkZIVks2blBucE9YY0trS1Rfb08tVlNrd0FnQ2lmRVk?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=9104" target="_blank" class="stock-link">9104</a><span class="stock-company">商船三井</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE9zT1czZDZ3QjZIZWJDMThpNVRoTzVrX01vdVFYbHdWLUxHeDRpM2lQYUUwQ1hrdGVUSzNMU05YaWFBWGZNNmRJQW10cFZDd21CTUZBeEd2SHF5NXpUS3hST2tiQdIBaEFVX3lxTFBJQ0o1LXNUTlNCTENJYlVZVjdIcXhBVnJkeG9JbmVTZDlGcll2UUxGNDFuaHR2dlRPQm1zRHdzYUJiUWl4QVYxNnZBUDlacUNNbHhEZ3UxeXZvRGJMMXBXZmhYSHNETHlr?oc=5" target="_blank">昴が株式2分割、100株約30万円に―優待は200株・1年保有が条件、早稲田アカデミーと比較 - 財経新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE9zT1czZDZ3QjZIZWJDMThpNVRoTzVrX01vdVFYbHdWLUxHeDRpM2lQYUUwQ1hrdGVUSzNMU05YaWFBWGZNNmRJQW10cFZDd21CTUZBeEd2SHF5NXpUS3hST2tiQdIBaEFVX3lxTFBJQ0o1LXNUTlNCTENJYlVZVjdIcXhBVnJkeG9JbmVTZDlGcll2UUxGNDFuaHR2dlRPQm1zRHdzYUJiUWl4QVYxNnZBUDlacUNNbHhEZ3UxeXZvRGJMMXBXZmhYSHNETHlr?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiY0FVX3lxTE9zT1czZDZ3QjZIZWJDMThpNVRoTzVrX01vdVFYbHdWLUxHeDRpM2lQYUUwQ1hrdGVUSzNMU05YaWFBWGZNNmRJQW10cFZDd21CTUZBeEd2SHF5NXpUS3hST2tiQdIBaEFVX3lxTFBJQ0o1LXNUTlNCTENJYlVZVjdIcXhBVnJkeG9JbmVTZDlGcll2UUxGNDFuaHR2dlRPQm1zRHdzYUJiUWl4QVYxNnZBUDlacUNNbHhEZ3UxeXZvRGJMMXBXZmhYSHNETHlr?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=9778" target="_blank" class="stock-link">9778</a><span class="stock-company">昴</span><a href="https://kabutan.jp/stock/?code=4718" target="_blank" class="stock-link">4718</a><span class="stock-company">早稲田アカデミー</span></div>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_27">
+  <h2 class="source-title" style="border-left-color:#0099bc;"><span class="kw-badge" style="background:#0099bc;">🔑</span> 機械学習 <span class="source-count">(4件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE50V2FfN3BmQXdrUXFYMWZUa2JKcTMwSzRsZWFjZUJLMXljbmtCWDNDckU5X0NyZGdiQnJvOHk0a3NrZDAxZ1lpODR1S29BXzhsOF9xWEJrUHNSMXloS1FJcg?oc=5" target="_blank">【新春特別編・10秒AIクイズ連動】おみくじの「運勢」とAIの「確率」はなにが違う？｜荒川栄一郎 - JIJICO</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE50V2FfN3BmQXdrUXFYMWZUa2JKcTMwSzRsZWFjZUJLMXljbmtCWDNDckU5X0NyZGdiQnJvOHk0a3NrZDAxZ1lpODR1S29BXzhsOF9xWEJrUHNSMXloS1FJcg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiYEFVX3lxTE50V2FfN3BmQXdrUXFYMWZUa2JKcTMwSzRsZWFjZUJLMXljbmtCWDNDckU5X0NyZGdiQnJvOHk0a3NrZDAxZ1lpODR1S29BXzhsOF9xWEJrUHNSMXloS1FJcg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE12ei10LWJ6RUMydVBEdTZwcm8yN09mZVpPNGViaE9RSnVJOE9CM0xObW1EOVZjaVpBLVkzZ2U3eXhLemlFN2RMa0xrTmxmdDBHYTdjOGxrbzlTOWROalV6V0FiWjlTcHJJQm1MY3JISmY3Zw?oc=5" target="_blank">強化学習は人類の敵か味方か 「報酬ハッキング」の深い闇 - 日経クロステック</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE12ei10LWJ6RUMydVBEdTZwcm8yN09mZVpPNGViaE9RSnVJOE9CM0xObW1EOVZjaVpBLVkzZ2U3eXhLemlFN2RMa0xrTmxmdDBHYTdjOGxrbzlTOWROalV6V0FiWjlTcHJJQm1MY3JISmY3Zw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMickFVX3lxTE12ei10LWJ6RUMydVBEdTZwcm8yN09mZVpPNGViaE9RSnVJOE9CM0xObW1EOVZjaVpBLVkzZ2U3eXhLemlFN2RMa0xrTmxmdDBHYTdjOGxrbzlTOWROalV6V0FiWjlTcHJJQm1MY3JISmY3Zw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1Ec2tTcHdmdnJpWjJGNlRoaFFYbnBsNU9ZdDJRLTVHWkdXWDFqRzJJWGMzSnZFU1M3YzJFOENoRU9va295UU1HYVRNRTJZWXBDd1ZJVjF3RXJMODhDM09fZC1kOUs2N0g1WFFZRzV3?oc=5" target="_blank">HIVの薬は効く——問題は「飲み続けること」で、AIはその難問に挑んでいる - ai.freelance-job.com</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMibkFVX3lxTE1Ec2tTcHdmdnJpWjJGNlRoaFFYbnBsNU9ZdDJRLTVHWkdXWDFqRzJJWGMzSnZFU1M3YzJFOENoRU9va295UU1HYVRNRTJZWXBDd1ZJVjF3RXJMODhDM09fZC1kOUs2N0g1WFFZRzV3?oc=5" target="_blank">https://news.google.com/rss/articles/CBMibkFVX3lxTE1Ec2tTcHdmdnJpWjJGNlRoaFFYbnBsNU9ZdDJRLTVHWkdXWDFqRzJJWGMzSnZFU1M3YzJFOENoRU9va295UU1HYVRNRTJZWXBDd1ZJVjF3RXJMODhDM09fZC1kOUs2N0g1WFFZRzV3?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9STEVQVExJbjAybnFRQ2Y3NWFRMFpxeFJ4WTVuR1U5TTRBdXBXa3JfQXRLbk5ualY5Q2VqUlhiQmJDaHlkNWVubm1ublFSQjg?oc=5" target="_blank">人工知能ソフトウェア基盤市場は、2025年に273億4,000万米ドルと推定され、2036年までに1,177億9,000万米ドルに達すると予測されており、予測期間（2026年～2036年） - Newscast.jp</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTE9STEVQVExJbjAybnFRQ2Y3NWFRMFpxeFJ4WTVuR1U5TTRBdXBXa3JfQXRLbk5ualY5Q2VqUlhiQmJDaHlkNWVubm1ublFSQjg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiT0FVX3lxTE9STEVQVExJbjAybnFRQ2Y3NWFRMFpxeFJ4WTVuR1U5TTRBdXBXa3JfQXRLbk5ualY5Q2VqUlhiQmJDaHlkNWVubm1ublFSQjg?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_28">
+  <h2 class="source-title" style="border-left-color:#8764b8;"><span class="kw-badge" style="background:#8764b8;">🔑</span> 水素研究 <span class="source-count">(1件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBfLVZfb01Dem8waGtWQlRHRHR3NE5PM0VUbVVZQTU4X19Sa3FiZ3ZWTE13X29zaURMMzdGQ1o5TFpOWFR4Mk9hampmYVdWdms?oc=5" target="_blank">水素二輪車・三輪車の世界市場（2026年～2032年）、市場規模（水素動力自転車、水素動力原付バイク、水素動力三輪車）・分析レポートを発表 - アットプレス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiT0FVX3lxTFBfLVZfb01Dem8waGtWQlRHRHR3NE5PM0VUbVVZQTU4X19Sa3FiZ3ZWTE13X29zaURMMzdGQ1o5TFpOWFR4Mk9hampmYVdWdms?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiT0FVX3lxTFBfLVZfb01Dem8waGtWQlRHRHR3NE5PM0VUbVVZQTU4X19Sa3FiZ3ZWTE13X29zaURMMzdGQ1o5TFpOWFR4Mk9hampmYVdWdms?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_29">
+  <h2 class="source-title" style="border-left-color:#038387;"><span class="kw-badge" style="background:#038387;">🔑</span> 生成AI <span class="source-count">(8件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE5MdkVtekpPaG9OMmZ1bFp3RTFfSU83Sld1eDhWR0ZUQ3ZfTmNmVENyM056bll1T0xsMk1NVWNnUktBSldyS3lyX01iYV9NTFN2UG9LRDljbUpzYTR0YnFUaw?oc=5" target="_blank">地元沸く冠遺跡 4万2300年前の暮らしを生成AIはどう描く 太古の記憶を未来へ 2027年の動きは【後編】 - TBS NEWS DIG</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE5MdkVtekpPaG9OMmZ1bFp3RTFfSU83Sld1eDhWR0ZUQ3ZfTmNmVENyM056bll1T0xsMk1NVWNnUktBSldyS3lyX01iYV9NTFN2UG9LRDljbUpzYTR0YnFUaw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiYEFVX3lxTE5MdkVtekpPaG9OMmZ1bFp3RTFfSU83Sld1eDhWR0ZUQ3ZfTmNmVENyM056bll1T0xsMk1NVWNnUktBSldyS3lyX01iYV9NTFN2UG9LRDljbUpzYTR0YnFUaw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE81WHVnTWJIVjVXcTd3SThZMEt2ZmxGY24xR2R2NnRCdG1SSTRPNURYTlhVY2lyRHkyUkdZSUpFeUl0QWVPVUY0aTZUb0YxMjRvVGZHazBoSUF3cEpxaEE?oc=5" target="_blank">生成AI開発後れた日本産業 勝ち筋は「フィジカルAI」か 人手不足の打開へ官民で取り組み 専門家が指摘する課題は - 沖縄タイムス社</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE81WHVnTWJIVjVXcTd3SThZMEt2ZmxGY24xR2R2NnRCdG1SSTRPNURYTlhVY2lyRHkyUkdZSUpFeUl0QWVPVUY0aTZUb0YxMjRvVGZHazBoSUF3cEpxaEE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE81WHVnTWJIVjVXcTd3SThZMEt2ZmxGY24xR2R2NnRCdG1SSTRPNURYTlhVY2lyRHkyUkdZSUpFeUl0QWVPVUY0aTZUb0YxMjRvVGZHazBoSUF3cEpxaEE?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5fQzVsanJaQlA3aVkyaGpvaWxIYWFfRjRmMG5HTk00T2dNSEFRNXhISGJ6NHZyaWxWWnhELUtvUGNmUHJtR1JuR0VlNEdqczVTM3NzU3d5VEpBNHRaT3hkcmJJbw?oc=5" target="_blank">年賀状まだ間に合う！ YouCamアプリ、生成AI活用の2027年お正月限定コンテンツが登場 - 株式会社インプレス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE5fQzVsanJaQlA3aVkyaGpvaWxIYWFfRjRmMG5HTk00T2dNSEFRNXhISGJ6NHZyaWxWWnhELUtvUGNmUHJtR1JuR0VlNEdqczVTM3NzU3d5VEpBNHRaT3hkcmJJbw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiY0FVX3lxTE5fQzVsanJaQlA3aVkyaGpvaWxIYWFfRjRmMG5HTk00T2dNSEFRNXhISGJ6NHZyaWxWWnhELUtvUGNmUHJtR1JuR0VlNEdqczVTM3NzU3d5VEpBNHRaT3hkcmJJbw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTFBidWNuX1UwOGlod2hUMmM0S1kwMTBrcWxOVlhMcWw2MXBEY0QxeHZaYklFOVpzU3JpX2NhQlJsNDdKd0dnS3lJUklSSGhFY2ZVckxzRk9SclVSZm8?oc=5" target="_blank">【2026年で生成AIバブルは飽和】 | 東 浩紀 | 文藝春秋PLUS - 文春オンライン</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiW0FVX3lxTFBidWNuX1UwOGlod2hUMmM0S1kwMTBrcWxOVlhMcWw2MXBEY0QxeHZaYklFOVpzU3JpX2NhQlJsNDdKd0dnS3lJUklSSGhFY2ZVckxzRk9SclVSZm8?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiW0FVX3lxTFBidWNuX1UwOGlod2hUMmM0S1kwMTBrcWxOVlhMcWw2MXBEY0QxeHZaYklFOVpzU3JpX2NhQlJsNDdKd0dnS3lJUklSSGhFY2ZVckxzRk9SclVSZm8?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE5OXzI0ckpLVGpJdS12YXJJRWFQbnNvTGd6SkpELWlGQzR1dy1PQTJqekZmaV90bnNJMFFwX0xBZDRsZw?oc=5" target="_blank">AIに「分かってもらえた」感覚はどこから生まれているのだろうか - ニュースイッチ by 日刊工業新聞社</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTE5OXzI0ckpLVGpJdS12YXJJRWFQbnNvTGd6SkpELWlGQzR1dy1PQTJqekZmaV90bnNJMFFwX0xBZDRsZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiQkFVX3lxTE5OXzI0ckpLVGpJdS12YXJJRWFQbnNvTGd6SkpELWlGQzR1dy1PQTJqekZmaV90bnNJMFFwX0xBZDRsZw?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE9oRzJCYzY3dC1ZLUxnWGczaDlCY0J1TGFQaVBraThjbU8tZUl1UkkwbUVsdUZ3WXh2NC1ELUx5elY0dHJkVWdVb1czMXBkUkt6RERwTHhpWWwteGpiRS1KV196M3pXc2w4?oc=5" target="_blank">オピ注目：生成AIに連勝中のなぞかけ芸人ねづっちさん 頭の中の秘密は？ - 毎日新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE9oRzJCYzY3dC1ZLUxnWGczaDlCY0J1TGFQaVBraThjbU8tZUl1UkkwbUVsdUZ3WXh2NC1ELUx5elY0dHJkVWdVb1czMXBkUkt6RERwTHhpWWwteGpiRS1KV196M3pXc2w4?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTE9oRzJCYzY3dC1ZLUxnWGczaDlCY0J1TGFQaVBraThjbU8tZUl1UkkwbUVsdUZ3WXh2NC1ELUx5elY0dHJkVWdVb1czMXBkUkt6RERwTHhpWWwteGpiRS1KV196M3pXc2w4?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBodjFrQTN0Tms0ZDJZLVNrNzJia3FVbmNjTU5wbFBaWjBNTWJYb2l6di1KeElqSmVkNjNEeHBvdmtkRjFjV0hWQ2RKendJTWtxUENLMzVWcnMweVpCRzdVVTlnX24?oc=5" target="_blank">市内在住のシニア２人 生成ＡＩで「思い」を形に 歌と漫画で広がる表現 - タウンニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiZEFVX3lxTFBodjFrQTN0Tms0ZDJZLVNrNzJia3FVbmNjTU5wbFBaWjBNTWJYb2l6di1KeElqSmVkNjNEeHBvdmtkRjFjV0hWQ2RKendJTWtxUENLMzVWcnMweVpCRzdVVTlnX24?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiZEFVX3lxTFBodjFrQTN0Tms0ZDJZLVNrNzJia3FVbmNjTU5wbFBaWjBNTWJYb2l6di1KeElqSmVkNjNEeHBvdmtkRjFjV0hWQ2RKendJTWtxUENLMzVWcnMweVpCRzdVVTlnX24?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTFBUVDNDeGs0UnVady1hY1VhT2Z5S0l3aHRMM0dHUnNKZFVBQk1NM3dBdl9jS3JxU2ZkNkNUWXBDRExldGdLdVBUZVhkVzc0R2M4a29yQ3NUa1VRMjE0dHZJU2ZtdUdtSGRZb2ow?oc=5" target="_blank">函館開催、全3回で学ぶ生成AI研修の受講者を募集 - PR TIMES</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMia0FVX3lxTFBUVDNDeGs0UnVady1hY1VhT2Z5S0l3aHRMM0dHUnNKZFVBQk1NM3dBdl9jS3JxU2ZkNkNUWXBDRExldGdLdVBUZVhkVzc0R2M4a29yQ3NUa1VRMjE0dHZJU2ZtdUdtSGRZb2ow?oc=5" target="_blank">https://news.google.com/rss/articles/CBMia0FVX3lxTFBUVDNDeGs0UnVady1hY1VhT2Z5S0l3aHRMM0dHUnNKZFVBQk1NM3dBdl9jS3JxU2ZkNkNUWXBDRExldGdLdVBUZVhkVzc0R2M4a29yQ3NUa1VRMjE0dHZJU2ZtdUdtSGRZb2ow?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_30">
+  <h2 class="source-title" style="border-left-color:#c43e1c;"><span class="kw-badge" style="background:#c43e1c;">🔑</span> 自動運転 <span class="source-count">(11件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFB1QXJNNWlXam8zNzJsTmx0RW9seG5ZbVhsMUxSNHFGNEZMcnoyQ0NSS29FUnVhaHBHeEdnbnpRaDducU5zelFoQ1ZJTWgwZkJZQ2ZzQ0hDSnpoWGlrcGJyWHFDSkZHazZ0TVZMQmJXOHhXZkRnMDVYMWs5RGUxRUk?oc=5" target="_blank">レベル2++の自動運転が始まる2027年、無駄に低い制限速度は早急に見直すべき！「日本の道路を考える」【Chapter 3】 - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTFB1QXJNNWlXam8zNzJsTmx0RW9seG5ZbVhsMUxSNHFGNEZMcnoyQ0NSS29FUnVhaHBHeEdnbnpRaDducU5zelFoQ1ZJTWgwZkJZQ2ZzQ0hDSnpoWGlrcGJyWHFDSkZHazZ0TVZMQmJXOHhXZkRnMDVYMWs5RGUxRUk?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTFB1QXJNNWlXam8zNzJsTmx0RW9seG5ZbVhsMUxSNHFGNEZMcnoyQ0NSS29FUnVhaHBHeEdnbnpRaDducU5zelFoQ1ZJTWgwZkJZQ2ZzQ0hDSnpoWGlrcGJyWHFDSkZHazZ0TVZMQmJXOHhXZkRnMDVYMWs5RGUxRUk?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFA1T3BXdVpWQ2Fabmc2NDhhTGpLVVg4Z3dCbXY2cFFZenpteGpZRE53a2VrdmtXYjhEdW1sX2FSX0YxNzIzNlJ3UURRMXlzSkJTR3pTMGh0OUN4VXdjRFhxTFpJYTNPQ0tE?oc=5" target="_blank">日産、横浜と神戸で自動運転車両の実証実験 ＡＩ活用し多数の車両を監視 - カナロコ</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTFA1T3BXdVpWQ2Fabmc2NDhhTGpLVVg4Z3dCbXY2cFFZenpteGpZRE53a2VrdmtXYjhEdW1sX2FSX0YxNzIzNlJ3UURRMXlzSkJTR3pTMGh0OUN4VXdjRFhxTFpJYTNPQ0tE?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTFA1T3BXdVpWQ2Fabmc2NDhhTGpLVVg4Z3dCbXY2cFFZenpteGpZRE53a2VrdmtXYjhEdW1sX2FSX0YxNzIzNlJ3UURRMXlzSkJTR3pTMGh0OUN4VXdjRFhxTFpJYTNPQ0tE?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=7201" target="_blank" class="stock-link">7201</a><span class="stock-company">日産自動車</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTFBCWEQ0NFlrYk9GY1JjcVBTek5uMURVSVJWYVZDTF9CWlQ4NmxGdXNEWWI4aTdTNU9CTUJCQTR1bkR5UQ?oc=5" target="_blank">自動運転トラック運用エコシステム構築へ…ロボトラック、7億円を追加調達 - ニュースイッチ by 日刊工業新聞社</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiQkFVX3lxTFBCWEQ0NFlrYk9GY1JjcVBTek5uMURVSVJWYVZDTF9CWlQ4NmxGdXNEWWI4aTdTNU9CTUJCQTR1bkR5UQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiQkFVX3lxTFBCWEQ0NFlrYk9GY1JjcVBTek5uMURVSVJWYVZDTF9CWlQ4NmxGdXNEWWI4aTdTNU9CTUJCQTR1bkR5UQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE02ZjI2WFNhTFRNQ2lLNVFFTzlEenZPSUxLem9NR3JkdG9mZXNMWU84MGR6RGZiVEN2OTFmeW5UNDA1UnEzOS0weVRHdnlsTkVIeFdaa25R?oc=5" target="_blank">交換するだけ超簡単。ボートを「自動運転」にするハンドル - Gizmodo</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE02ZjI2WFNhTFRNQ2lLNVFFTzlEenZPSUxLem9NR3JkdG9mZXNMWU84MGR6RGZiVEN2OTFmeW5UNDA1UnEzOS0weVRHdnlsTkVIeFdaa25R?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiVkFVX3lxTE02ZjI2WFNhTFRNQ2lLNVFFTzlEenZPSUxLem9NR3JkdG9mZXNMWU84MGR6RGZiVEN2OTFmeW5UNDA1UnEzOS0weVRHdnlsTkVIeFdaa25R?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBXOUYybERNNUVjbFBIRU10aDhnM3dCQ3JJczZKYjBPcEhVVEh6Z1dseXpJQWp6RTIwdms2MTRNYXZac2ZfWHhhU0paUzdmTDFDdmRPbG5yMVY3c0l0UHJn?oc=5" target="_blank">2027年の自動車業界、注目すべきトレンド…全固体電池・自動運転・EU電池規制 - レスポンス（Response.jp）</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTFBXOUYybERNNUVjbFBIRU10aDhnM3dCQ3JJczZKYjBPcEhVVEh6Z1dseXpJQWp6RTIwdms2MTRNYXZac2ZfWHhhU0paUzdmTDFDdmRPbG5yMVY3c0l0UHJn?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiX0FVX3lxTFBXOUYybERNNUVjbFBIRU10aDhnM3dCQ3JJczZKYjBPcEhVVEh6Z1dseXpJQWp6RTIwdms2MTRNYXZac2ZfWHhhU0paUzdmTDFDdmRPbG5yMVY3c0l0UHJn?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE5seTZmWFo1M0JqMy1GTGp6LWRleUZEY0RKRGNTZlpCd3F1NWF2VkdJeUhyTFNaWDVMbG1DRUJxUWF1Qzg2UlA5d1JIWVIzQQ?oc=5" target="_blank">鈴木康友静岡県知事、2027年は｢移動革命元年｣ 自動運転や空飛ぶクルマで全国をリード【静岡新聞社インタビュー／Web詳細版】｜静岡新聞DIGITAL 静岡県のニュース - 静岡新聞DIGITAL</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiTkFVX3lxTE5seTZmWFo1M0JqMy1GTGp6LWRleUZEY0RKRGNTZlpCd3F1NWF2VkdJeUhyTFNaWDVMbG1DRUJxUWF1Qzg2UlA5d1JIWVIzQQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiTkFVX3lxTE5seTZmWFo1M0JqMy1GTGp6LWRleUZEY0RKRGNTZlpCd3F1NWF2VkdJeUhyTFNaWDVMbG1DRUJxUWF1Qzg2UlA5d1JIWVIzQQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE9laVY1N0ZYa0lmMjl2VmRqVWJJbG9PSEpXWU5OQnBCTjllcE5JOS12SmlCd1RQYlducFZ5ci0yLVhmckpRNTM4ZkFEY0FhZjZPYUIteXFpTEc1R1RMOWpnNnhrbk5qMjhHZExRNzRBN2NlZw?oc=5" target="_blank">ファブリカコミュニケーションズ、2027年お正月3日間連載特集『2027年の自動車業界はどう変わるか』を1月1日より公開 - Infoseek</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMickFVX3lxTE9laVY1N0ZYa0lmMjl2VmRqVWJJbG9PSEpXWU5OQnBCTjllcE5JOS12SmlCd1RQYlducFZ5ci0yLVhmckpRNTM4ZkFEY0FhZjZPYUIteXFpTEc1R1RMOWpnNnhrbk5qMjhHZExRNzRBN2NlZw?oc=5" target="_blank">https://news.google.com/rss/articles/CBMickFVX3lxTE9laVY1N0ZYa0lmMjl2VmRqVWJJbG9PSEpXWU5OQnBCTjllcE5JOS12SmlCd1RQYlducFZ5ci0yLVhmckpRNTM4ZkFEY0FhZjZPYUIteXFpTEc1R1RMOWpnNnhrbk5qMjhHZExRNzRBN2NlZw?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=4193" target="_blank" class="stock-link">4193</a><span class="stock-company">ファブリカホールディングス</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFB5UV9iVk1qbExJR1o5YXZwU2FDSFZnWFNHY3NwSWs2YVpDS0wyZEpFX3RyTkgwdFFaZk1pdUt5M2RjMjRCSzdDMA?oc=5" target="_blank">年頭所感：「自動運転元年」になるかの勝負の年【下山哲平】 - 自動運転ラボ</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiSEFVX3lxTFB5UV9iVk1qbExJR1o5YXZwU2FDSFZnWFNHY3NwSWs2YVpDS0wyZEpFX3RyTkgwdFFaZk1pdUt5M2RjMjRCSzdDMA?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiSEFVX3lxTFB5UV9iVk1qbExJR1o5YXZwU2FDSFZnWFNHY3NwSWs2YVpDS0wyZEpFX3RyTkgwdFFaZk1pdUt5M2RjMjRCSzdDMA?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">9. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE9GN2FFVkV6M3F6bnZ4cDlKSnBmOEpmbW95dXlIMHRYMlo3SzI1dm9OX19NZjU1Zi1fYk9kb0JtanZJejZCUW5iSDQxajdSMlhZS3g4S1BQZ3ZDd2ZaMTQwMWdxcV92NjdJMUt0N0w3Q24xTURwclZPVlB6WExNZ1U?oc=5" target="_blank">自家用車の自動運転は世界で普及へ（編集長の注目点） - 日本経済新聞</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE9GN2FFVkV6M3F6bnZ4cDlKSnBmOEpmbW95dXlIMHRYMlo3SzI1dm9OX19NZjU1Zi1fYk9kb0JtanZJejZCUW5iSDQxajdSMlhZS3g4S1BQZ3ZDd2ZaMTQwMWdxcV92NjdJMUt0N0w3Q24xTURwclZPVlB6WExNZ1U?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE9GN2FFVkV6M3F6bnZ4cDlKSnBmOEpmbW95dXlIMHRYMlo3SzI1dm9OX19NZjU1Zi1fYk9kb0JtanZJejZCUW5iSDQxajdSMlhZS3g4S1BQZ3ZDd2ZaMTQwMWdxcV92NjdJMUt0N0w3Q24xTURwclZPVlB6WExNZ1U?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">10. <a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE5uZ1o2RjA0dWZzUmhPRGs2UDZCRzVKQVd2dnc0QU4yMVNoRENEUGZnajVxQTRlU3N5Y290RVlYU0Q3NUstQjVOYmFOaUtjOU9ISmRGNy1n?oc=5" target="_blank">三菱地所・T2 国内初、ランプウェイで昇降 物流施設内を自動走行 - ニッキンONLINE</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiVkFVX3lxTE5uZ1o2RjA0dWZzUmhPRGs2UDZCRzVKQVd2dnc0QU4yMVNoRENEUGZnajVxQTRlU3N5Y290RVlYU0Q3NUstQjVOYmFOaUtjOU9ISmRGNy1n?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiVkFVX3lxTE5uZ1o2RjA0dWZzUmhPRGs2UDZCRzVKQVd2dnc0QU4yMVNoRENEUGZnajVxQTRlU3N5Y290RVlYU0Q3NUstQjVOYmFOaUtjOU9ISmRGNy1n?oc=5</a></p>
+      <div class="related-stocks">📈 関連銘柄: <a href="https://kabutan.jp/stock/?code=8802" target="_blank" class="stock-link">8802</a><span class="stock-company">三菱地所</span></div>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">11. <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxNcTJ4M19WYkNXSFg2OTUwLW9NeHZlWFVsRHBKSXJWQ1RraEtVaDZheTBlRjh2S19ySnJMQ3FELUxydmNNLXNJUFVQY1RmRlRRNlhNdEpZR3NCVnJwVkw5U2g1TGZhZEFXRjNOOVFrdkoybDhKUDBxY25IU01vclVTLU96MUdVYUtS?oc=5" target="_blank">2027年は自動運転実用化の節目になるか 無人タクシー、レベル2＋＋市販…身近に続々（産経新聞） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiiAFBVV95cUxNcTJ4M19WYkNXSFg2OTUwLW9NeHZlWFVsRHBKSXJWQ1RraEtVaDZheTBlRjh2S19ySnJMQ3FELUxydmNNLXNJUFVQY1RmRlRRNlhNdEpZR3NCVnJwVkw5U2g1TGZhZEFXRjNOOVFrdkoybDhKUDBxY25IU01vclVTLU96MUdVYUtS?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiiAFBVV95cUxNcTJ4M19WYkNXSFg2OTUwLW9NeHZlWFVsRHBKSXJWQ1RraEtVaDZheTBlRjh2S19ySnJMQ3FELUxydmNNLXNJUFVQY1RmRlRRNlhNdEpZR3NCVnJwVkw5U2g1TGZhZEFXRjNOOVFrdkoybDhKUDBxY25IU01vclVTLU96MUdVYUtS?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_31">
+  <h2 class="source-title" style="border-left-color:#00b294;"><span class="kw-badge" style="background:#00b294;">🔑</span> 自社株買い <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxQaThDRlRCbUhrVmVCdmpHMmtKR1QwQjNSeXU3XzVtZmZ5S0xGVDJKR1EtRTRYUVAwV3FFZWpaWktYWEtCUE5nNE9lSkhjLVR0YXo3bHNxWmpCRnNLcjQ1Zmhabk5mZzM2RkJ5Q1QxU2kyTVJicHZSWldOQWx6SFlFZlVaYndUWjQ?oc=5" target="_blank">2026年【自社株買い】インパクトベスト50！ ＜年末特別企画＞(株探ニュース) - Yahoo!ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMihwFBVV95cUxQaThDRlRCbUhrVmVCdmpHMmtKR1QwQjNSeXU3XzVtZmZ5S0xGVDJKR1EtRTRYUVAwV3FFZWpaWktYWEtCUE5nNE9lSkhjLVR0YXo3bHNxWmpCRnNLcjQ1Zmhabk5mZzM2RkJ5Q1QxU2kyTVJicHZSWldOQWx6SFlFZlVaYndUWjQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMihwFBVV95cUxQaThDRlRCbUhrVmVCdmpHMmtKR1QwQjNSeXU3XzVtZmZ5S0xGVDJKR1EtRTRYUVAwV3FFZWpaWktYWEtCUE5nNE9lSkhjLVR0YXo3bHNxWmpCRnNLcjQ1Zmhabk5mZzM2RkJ5Q1QxU2kyTVJicHZSWldOQWx6SFlFZlVaYndUWjQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1TdzdyOUNHVWw4TWNhbHhSNmpmWDdoZzVkWnhiTlJ6NndKd3RzbFdkRlAzNTJZSzZQc0dzdmRiOTZBMVlmTnN5SlpNb09OY0JmZE81dml1alVmaGstWVFQRVU5V1ZCdkNFWm10dXliUG9JcXdz?oc=5" target="_blank">自社株買い計画が点火、TON Strategy株価が上場来安値から3割超の急反発 - BigGo ファイナンス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMidEFVX3lxTE1TdzdyOUNHVWw4TWNhbHhSNmpmWDdoZzVkWnhiTlJ6NndKd3RzbFdkRlAzNTJZSzZQc0dzdmRiOTZBMVlmTnN5SlpNb09OY0JmZE81dml1alVmaGstWVFQRVU5V1ZCdkNFWm10dXliUG9JcXdz?oc=5" target="_blank">https://news.google.com/rss/articles/CBMidEFVX3lxTE1TdzdyOUNHVWw4TWNhbHhSNmpmWDdoZzVkWnhiTlJ6NndKd3RzbFdkRlAzNTJZSzZQc0dzdmRiOTZBMVlmTnN5SlpNb09OY0JmZE81dml1alVmaGstWVFQRVU5V1ZCdkNFWm10dXliUG9JcXdz?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_32">
+  <h2 class="source-title" style="border-left-color:#6b69d6;"><span class="kw-badge" style="background:#6b69d6;">🔑</span> 著作権 AI <span class="source-count">(2件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNU1FEQUVVQnBYcm1ZMUt0VnNhTTVydXdSZHNNbEE1VkxONDZoZVE0TFFldGFKaHJOcU1Pam51ZEdySHFfYktZRE5mVU9kbEhrT1ZfbUtyaHJMb3pfem5reFVVWmtwd1BVS0tmcTRhUkZRMVBYZnRPZzB4cm44Si01ZXctZ3A4WTFhMGc?oc=5" target="_blank">Michelle Rowland氏のAI著作権構想に創作業界が反発 - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiigFBVV95cUxNU1FEQUVVQnBYcm1ZMUt0VnNhTTVydXdSZHNNbEE1VkxONDZoZVE0TFFldGFKaHJOcU1Pam51ZEdySHFfYktZRE5mVU9kbEhrT1ZfbUtyaHJMb3pfem5reFVVWmtwd1BVS0tmcTRhUkZRMVBYZnRPZzB4cm44Si01ZXctZ3A4WTFhMGc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiigFBVV95cUxNU1FEQUVVQnBYcm1ZMUt0VnNhTTVydXdSZHNNbEE1VkxONDZoZVE0TFFldGFKaHJOcU1Pam51ZEdySHFfYktZRE5mVU9kbEhrT1ZfbUtyaHJMb3pfem5reFVVWmtwd1BVS0tmcTRhUkZRMVBYZnRPZzB4cm44Si01ZXctZ3A4WTFhMGc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1wSzM5MEJ1WDEtbk9mQTd1VGI3eWdUZFNsTXVSdXRZVVEtM3dhUFNOdnRaTi02cVFPVHh1anBfeERacWhlalZRZ25wdUlmMkdJZFRybHFnOTdaX0k2UE04RVB3SEk0R2dyek9NYzIyVTFmN3V2MFZSTDRkaHJSQXM?oc=5" target="_blank">小説公募にAI旋風、問われる人間力 選考負担増、著作権侵害の懸念も（産経新聞） - Yahoo!ニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMif0FVX3lxTE1wSzM5MEJ1WDEtbk9mQTd1VGI3eWdUZFNsTXVSdXRZVVEtM3dhUFNOdnRaTi02cVFPVHh1anBfeERacWhlalZRZ25wdUlmMkdJZFRybHFnOTdaX0k2UE04RVB3SEk0R2dyek9NYzIyVTFmN3V2MFZSTDRkaHJSQXM?oc=5" target="_blank">https://news.google.com/rss/articles/CBMif0FVX3lxTE1wSzM5MEJ1WDEtbk9mQTd1VGI3eWdUZFNsTXVSdXRZVVEtM3dhUFNOdnRaTi02cVFPVHh1anBfeERacWhlalZRZ25wdUlmMkdJZFRybHFnOTdaX0k2UE04RVB3SEk0R2dyek9NYzIyVTFmN3V2MFZSTDRkaHJSQXM?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+<section class="source-section" id="kw_33">
+  <h2 class="source-title" style="border-left-color:#bf0077;"><span class="kw-badge" style="background:#bf0077;">🔑</span> 音声AI <span class="source-count">(8件)</span></h2>
+  <div class="result-list">
+    <div class="result-item">
+      <h3 class="item-title">1. <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE80UnVEVGotRjRTSFFNaDdiTVAzd3hMNVQ5N3dvR2VjYzRiZWNKTHBSSDJXQmlZREgwdzdlTVpLMDJtSEpQWWlwOTRnd2M4QnhqcUZhRzFZbmJidTdmV2hJNW5TOXl4ZDNl?oc=5" target="_blank">病室の会話を録音するAI看護記録｜患者の同意はどこまで有効か - innovaTopia</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiaEFVX3lxTE80UnVEVGotRjRTSFFNaDdiTVAzd3hMNVQ5N3dvR2VjYzRiZWNKTHBSSDJXQmlZREgwdzdlTVpLMDJtSEpQWWlwOTRnd2M4QnhqcUZhRzFZbmJidTdmV2hJNW5TOXl4ZDNl?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiaEFVX3lxTE80UnVEVGotRjRTSFFNaDdiTVAzd3hMNVQ5N3dvR2VjYzRiZWNKTHBSSDJXQmlZREgwdzdlTVpLMDJtSEpQWWlwOTRnd2M4QnhqcUZhRzFZbmJidTdmV2hJNW5TOXl4ZDNl?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">2. <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE03ckJQYVd0WGhSSXpTSXNSZVY5RlNwdHloaHViSWxLSWgzQ2o3X1BWczRYQVAtS3ZjUVJUampNQnEwZjdIaGs3amdweEh6eUp3eDhBY1JySEJZRWZlOFlTNg?oc=5" target="_blank">Khadas、音声でアプリを開発できる携帯型AI端末「VIM 5 Block」 - エルミタージュ秋葉原</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiYEFVX3lxTE03ckJQYVd0WGhSSXpTSXNSZVY5RlNwdHloaHViSWxLSWgzQ2o3X1BWczRYQVAtS3ZjUVJUampNQnEwZjdIaGs3amdweEh6eUp3eDhBY1JySEJZRWZlOFlTNg?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiYEFVX3lxTE03ckJQYVd0WGhSSXpTSXNSZVY5RlNwdHloaHViSWxLSWgzQ2o3X1BWczRYQVAtS3ZjUVJUampNQnEwZjdIaGs3amdweEh6eUp3eDhBY1JySEJZRWZlOFlTNg?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">3. <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE55cUhwR1BCVkNlZzdiUWVsVm8wNGI4RDd2UlR2YmljVTF4YjZXUm1pb0pQNURJOEwzeTRIOTZwWVpEenFueGVYOHEzdHJEX1ZpSHBqSW5JYnhjNEU3NlVV?oc=5" target="_blank">AI音声提供で過去最高の売上を記録 - ライブドアニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiX0FVX3lxTE55cUhwR1BCVkNlZzdiUWVsVm8wNGI4RDd2UlR2YmljVTF4YjZXUm1pb0pQNURJOEwzeTRIOTZwWVpEenFueGVYOHEzdHJEX1ZpSHBqSW5JYnhjNEU3NlVV?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiX0FVX3lxTE55cUhwR1BCVkNlZzdiUWVsVm8wNGI4RDd2UlR2YmljVTF4YjZXUm1pb0pQNURJOEwzeTRIOTZwWVpEenFueGVYOHEzdHJEX1ZpSHBqSW5JYnhjNEU3NlVV?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">4. <a href="https://news.google.com/rss/articles/CBMi4ARBVV95cUxQbzRla05lNDVnU2thb2lBTGlWM3VUMldQRnkwbjkxUW4zNS1nMm5CQl9hVFB3UHRoSENhMEhGOWF6UHNUSUZnQ0g2QUtmaklLVklwdmpiY3FSbkQ0NkZROGhicFJxN1p0ZmltM0RvazMtMUVpSldBUFJ0SWdXQjZlV0RtMllRQkI4ZjQ4TW43Z1phRF9CQVIwRVBoeDhhSEs5NVJEYlRZUzltb3FJNlAzcmgyYmpRS2Joc0s2VEg3eThLTENaR3RIN0ozMmpiNUZWWVFCNUktTjhQTjZUcFhwQ1dSazJoaUppczN4emZfU2doaVAyTHc3Q2ZfVDZNa3NfQkx0S3ppMnl6TXd5ZVlZS1ozTjJDTWdTRFR3eEZWV3A0ZmxJWi1QMEV3ZnR4dWo1d2pHZnZIMlgya0hXVjVtR2ozQTNBWU9pUXhPV3Z5YjhqaWp3bFdjVVYzMVlEOFNHMnBuMWxzdm9Yby11b0xaTW5hN05FNVhxTkk1SUNGZjFwMXI2eVNjTXJRODJzU1VEclNqSVV5WHdVTWNZQVFhSDNfUnJBd1BJMnFVcHlrVzhjaWcySnJDLWkxWkZGX3M4MnE3T1Y0VDR6ekhvR3NCSm5pZTgxWlB1RlZLSzlKRWVWaU83UTlGSVdSNmp5d3JkX2xjdHJfN1ZpM1VrQkNYQl9RMkZWYzhTNHJNTGNUSWhsRmFfVVdyOWE0ZUhsdk9HM2pJXzlzU3k0N0dBM2hlNXB1LWUtSkU3TDFQZXJrQ05pcDZHRkVrUjYzU0tBbW9SSXljQndsVzFNSHJ5S3hBaA?oc=5" target="_blank">#2-67 音声AI スタートアップで世界に挑む | VoiceOS (YC P25) Founder, ブロウカリング 界 - Poddtoppen</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMi4ARBVV95cUxQbzRla05lNDVnU2thb2lBTGlWM3VUMldQRnkwbjkxUW4zNS1nMm5CQl9hVFB3UHRoSENhMEhGOWF6UHNUSUZnQ0g2QUtmaklLVklwdmpiY3FSbkQ0NkZROGhicFJxN1p0ZmltM0RvazMtMUVpSldBUFJ0SWdXQjZlV0RtMllRQkI4ZjQ4TW43Z1phRF9CQVIwRVBoeDhhSEs5NVJEYlRZUzltb3FJNlAzcmgyYmpRS2Joc0s2VEg3eThLTENaR3RIN0ozMmpiNUZWWVFCNUktTjhQTjZUcFhwQ1dSazJoaUppczN4emZfU2doaVAyTHc3Q2ZfVDZNa3NfQkx0S3ppMnl6TXd5ZVlZS1ozTjJDTWdTRFR3eEZWV3A0ZmxJWi1QMEV3ZnR4dWo1d2pHZnZIMlgya0hXVjVtR2ozQTNBWU9pUXhPV3Z5YjhqaWp3bFdjVVYzMVlEOFNHMnBuMWxzdm9Yby11b0xaTW5hN05FNVhxTkk1SUNGZjFwMXI2eVNjTXJRODJzU1VEclNqSVV5WHdVTWNZQVFhSDNfUnJBd1BJMnFVcHlrVzhjaWcySnJDLWkxWkZGX3M4MnE3T1Y0VDR6ekhvR3NCSm5pZTgxWlB1RlZLSzlKRWVWaU83UTlGSVdSNmp5d3JkX2xjdHJfN1ZpM1VrQkNYQl9RMkZWYzhTNHJNTGNUSWhsRmFfVVdyOWE0ZUhsdk9HM2pJXzlzU3k0N0dBM2hlNXB1LWUtSkU3TDFQZXJrQ05pcDZHRkVrUjYzU0tBbW9SSXljQndsVzFNSHJ5S3hBaA?oc=5" target="_blank">https://news.google.com/rss/articles/CBMi4ARBVV95cUxQbzRla05lNDVnU2thb2lBTGlWM3VUMldQRnkwbjkxUW4zNS1nMm5CQl9hVFB3UHRoSENhMEhGOWF6UHNUSUZnQ0g2QUtmaklLVklwdmpiY3FSbkQ0NkZROGhicFJxN1p0ZmltM0RvazMtMUVpSldBUFJ0SWdXQjZlV0RtMllRQkI4ZjQ4TW43Z1phRF9CQVIwRVBoeDhhSEs5NVJEYlRZUzltb3FJNlAzcmgyYmpRS2Joc0s2VEg3eThLTENaR3RIN0ozMmpiNUZWWVFCNUktTjhQTjZUcFhwQ1dSazJoaUppczN4emZfU2doaVAyTHc3Q2ZfVDZNa3NfQkx0S3ppMnl6TXd5ZVlZS1ozTjJDTWdTRFR3eEZWV3A0ZmxJWi1QMEV3ZnR4dWo1d2pHZnZIMlgya0hXVjVtR2ozQTNBWU9pUXhPV3Z5YjhqaWp3bFdjVVYzMVlEOFNHMnBuMWxzdm9Yby11b0xaTW5hN05FNVhxTkk1SUNGZjFwMXI2eVNjTXJRODJzU1VEclNqSVV5WHdVTWNZQVFhSDNfUnJBd1BJMnFVcHlrVzhjaWcySnJDLWkxWkZGX3M4MnE3T1Y0VDR6ekhvR3NCSm5pZTgxWlB1RlZLSzlKRWVWaU83UTlGSVdSNmp5d3JkX2xjdHJfN1ZpM1VrQkNYQl9RMkZWYzhTNHJNTGNUSWhsRmFfVVdyOWE0ZUhsdk9HM2pJXzlzU3k0N0dBM2hlNXB1LWUtSkU3TDFQZXJrQ05pcDZHRkVrUjYzU0tBbW9SSXljQndsVzFNSHJ5S3hBaA?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">5. <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxPU21PYlJKNGdyajRoNnZXaGdQbXd1V29faTNpUkpKN2tQMkdRV1VSVXdoMHJmMVpiZ05OT1QyQy1pQVZnSE9HWHRpNG1sZEFPWGZfOUhuVFFOdjVDYVhqYmpmV0hOWllBVmN3ZzJhZ2thTVZZcVhtRU5jcU5xazgwQm5ZZng?oc=5" target="_blank">Artificial Analysisの音声認識ベンチマークでQwenが首位に - remio</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMihAFBVV95cUxPU21PYlJKNGdyajRoNnZXaGdQbXd1V29faTNpUkpKN2tQMkdRV1VSVXdoMHJmMVpiZ05OT1QyQy1pQVZnSE9HWHRpNG1sZEFPWGZfOUhuVFFOdjVDYVhqYmpmV0hOWllBVmN3ZzJhZ2thTVZZcVhtRU5jcU5xazgwQm5ZZng?oc=5" target="_blank">https://news.google.com/rss/articles/CBMihAFBVV95cUxPU21PYlJKNGdyajRoNnZXaGdQbXd1V29faTNpUkpKN2tQMkdRV1VSVXdoMHJmMVpiZ05OT1QyQy1pQVZnSE9HWHRpNG1sZEFPWGZfOUhuVFFOdjVDYVhqYmpmV0hOWllBVmN3ZzJhZ2thTVZZcVhtRU5jcU5xazgwQm5ZZng?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">6. <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE4ydHQ5cWhTUThSY1BoNHlBdnI1OHdGdkd6cVJlek9JN1VaWUs3ZnRUZ0tUY1hiQjluYUxwRXl0T0ZkTVl1Z0IyQndpXzlwdHB2QXROTDJZMUxTMjhzbGc?oc=5" target="_blank">AI音声提供で過去最高の売上を記録 (2027年1月1日掲載) - ライブドアニュース</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2027-01-01</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiXkFVX3lxTE4ydHQ5cWhTUThSY1BoNHlBdnI1OHdGdkd6cVJlek9JN1VaWUs3ZnRUZ0tUY1hiQjluYUxwRXl0T0ZkTVl1Z0IyQndpXzlwdHB2QXROTDJZMUxTMjhzbGc?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiXkFVX3lxTE4ydHQ5cWhTUThSY1BoNHlBdnI1OHdGdkd6cVJlek9JN1VaWUs3ZnRUZ0tUY1hiQjluYUxwRXl0T0ZkTVl1Z0IyQndpXzlwdHB2QXROTDJZMUxTMjhzbGc?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">7. <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE81Z3djTzFnb1VMY0xGQ3hsVUxEbHBPWW14cTlNQnVleThjc21GTWY4dy0tWjQwQ2xSbXZDaTk3cEpyVExDTDZfbXVXbmx6XzN5OHNHZFIyblliWUphdm1iMlJoVQ?oc=5" target="_blank">SpiralAI、会話型AIアプリ「HAPPY RAT」を刷新 長期記憶と音声合成を強化、声優陣のキャラクターとの対話がより自然に - 株式会社インプレス</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMiY0FVX3lxTE81Z3djTzFnb1VMY0xGQ3hsVUxEbHBPWW14cTlNQnVleThjc21GTWY4dy0tWjQwQ2xSbXZDaTk3cEpyVExDTDZfbXVXbmx6XzN5OHNHZFIyblliWUphdm1iMlJoVQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMiY0FVX3lxTE81Z3djTzFnb1VMY0xGQ3hsVUxEbHBPWW14cTlNQnVleThjc21GTWY4dy0tWjQwQ2xSbXZDaTk3cEpyVExDTDZfbXVXbmx6XzN5OHNHZFIyblliWUphdm1iMlJoVQ?oc=5</a></p>
+    </div>
+    <div class="result-item">
+      <h3 class="item-title">8. <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE1iVFRHQkxSQ1BDcGN4S3J3MHNnTFFCTENzUXpEdWZzbW0yWkQ5U2lZY1dBMU9RczVGMjAzYWlNbEJ0dmFLeEpsZEhDVzMwOVJxdWZaazVEM1dtc3V0MkNpTU1TeGw2TjZOWjZGWGdaNFpLQlpsQllNMlk2QkFmUQ?oc=5" target="_blank">アリババがQwen-Audio-4を発表、日本語の文字起こしと音声合成に対応 - Pasquale Pillitteri</a></h3>
+      <p class="item-meta"><strong>日付:</strong> 2026-12-31</p>
+      <p class="item-url"><strong>URL:</strong> <a href="https://news.google.com/rss/articles/CBMifkFVX3lxTE1iVFRHQkxSQ1BDcGN4S3J3MHNnTFFCTENzUXpEdWZzbW0yWkQ5U2lZY1dBMU9RczVGMjAzYWlNbEJ0dmFLeEpsZEhDVzMwOVJxdWZaazVEM1dtc3V0MkNpTU1TeGw2TjZOWjZGWGdaNFpLQlpsQllNMlk2QkFmUQ?oc=5" target="_blank">https://news.google.com/rss/articles/CBMifkFVX3lxTE1iVFRHQkxSQ1BDcGN4S3J3MHNnTFFCTENzUXpEdWZzbW0yWkQ5U2lZY1dBMU9RczVGMjAzYWlNbEJ0dmFLeEpsZEhDVzMwOVJxdWZaazVEM1dtc3V0MkNpTU1TeGw2TjZOWjZGWGdaNFpLQlpsQllNMlk2QkFmUQ?oc=5</a></p>
+    </div>
+  </div>
+  <div class="back-to-top"><a href="#top">▲ キーワード一覧へ戻る</a></div>
+</section>
+
+
+        <footer>
+            レポート生成日時: 2027-01-01 18:16:29
+        </footer>
+    </div>
+</body>
+</html>
